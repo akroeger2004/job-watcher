@@ -1,20 +1,20 @@
 {
-  "run_time": "2026-11-29T23:07:52Z",
+  "run_time": "2026-12-01T00:07:56Z",
   "first_run_date": "2026-11-13",
-  "days_with_success": 17,
-  "open": 10301,
-  "new_today": 2,
-  "removed_today": 257,
+  "days_with_success": 18,
+  "open": 10083,
+  "new_today": 379,
+  "removed_today": 668,
   "sources": [
     {
       "name": "blackrock",
       "ok": true,
-      "count": 256
+      "count": 229
     },
     {
       "name": "broadridge",
       "ok": true,
-      "count": 311
+      "count": 303
     },
     {
       "name": "cambridgeassociates",
@@ -24,17 +24,17 @@
     {
       "name": "capitalone",
       "ok": true,
-      "count": 2054
+      "count": 2021
     },
     {
       "name": "carlyle",
       "ok": true,
-      "count": 60
+      "count": 59
     },
     {
       "name": "firstcitizens",
       "ok": true,
-      "count": 349
+      "count": 343
     },
     {
       "name": "fortress",
@@ -44,57 +44,57 @@
     {
       "name": "gmfinancial",
       "ok": true,
-      "count": 116
+      "count": 114
     },
     {
       "name": "invesco",
       "ok": true,
-      "count": 191
+      "count": 193
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2769
+      "count": 2672
     },
     {
       "name": "lpl",
       "ok": true,
-      "count": 327
+      "count": 323
     },
     {
       "name": "marcusmillichap",
       "ok": true,
-      "count": 249
+      "count": 247
     },
     {
       "name": "pnc",
       "ok": true,
-      "count": 1543
+      "count": 1609
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 958
+      "count": 915
     },
     {
       "name": "stephens",
       "ok": true,
-      "count": 21
+      "count": 20
     },
     {
       "name": "texascapital",
       "ok": true,
-      "count": 108
+      "count": 110
     },
     {
       "name": "troweprice",
       "ok": true,
-      "count": 142
+      "count": 139
     },
     {
       "name": "tyson",
       "ok": true,
-      "count": 694
+      "count": 633
     },
     {
       "name": "welltower",
