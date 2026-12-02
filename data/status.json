@@ -1,40 +1,40 @@
 {
-  "run_time": "2026-12-02T14:26:52Z",
+  "run_time": "2026-12-02T15:24:51Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 19,
-  "open": 10015,
-  "new_today": 116,
-  "removed_today": 147,
+  "open": 10182,
+  "new_today": 466,
+  "removed_today": 413,
   "sources": [
     {
       "name": "blackrock",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 239
     },
     {
       "name": "broadridge",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 302
     },
     {
       "name": "cambridgeassociates",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 47
     },
     {
       "name": "capitalone",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 2025
     },
     {
       "name": "carlyle",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 58
     },
     {
       "name": "firstcitizens",
       "ok": true,
-      "count": 343
+      "count": 342
     },
     {
       "name": "fortress",
@@ -48,33 +48,33 @@
     },
     {
       "name": "invesco",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 199
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2675
+      "count": 2666
     },
     {
       "name": "lpl",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 324
     },
     {
       "name": "marcusmillichap",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 247
     },
     {
       "name": "pnc",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 1666
     },
     {
       "name": "statestreet",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 936
     },
     {
       "name": "stephens",
@@ -83,18 +83,18 @@
     },
     {
       "name": "texascapital",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 111
     },
     {
       "name": "troweprice",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 137
     },
     {
       "name": "tyson",
-      "ok": false,
-      "count": 0
+      "ok": true,
+      "count": 647
     },
     {
       "name": "welltower",
