@@ -174,9 +174,21 @@
     return { eligible: eligible.length, removed: removed, share: eligible.length ? removed / eligible.length : null, byEmployer: byEmployer };
   }
 
-  /* 6. Top locations among open postings (optionally within a region or only my role). */
+  /* 6. Top locations among open postings (optionally within a region or only my role).
+        By default each location is counted exactly as written in the history file's
+        location column, so the numbers match a count of that column. With
+        opts.group, spellings of the same place are combined ("McLean, VA" and
+        "McLean VA (+2 more)"). */
   function topLocations(rows, opts) {
     opts = opts || {};
+    if (!opts.group) {
+      const exact = countBy(rows.filter(function (r) {
+        return r.status === 'open' && (!opts.roleOnly || r.in_role) && r.location && inRegion(r.location, opts.region);
+      }), function (r) { return r.location; });
+      return Array.from(exact, function (e) { return { name: e[0], count: e[1] }; })
+        .sort(function (a, b) { return b.count - a.count || (a.name < b.name ? -1 : 1); })
+        .slice(0, opts.n || 10);
+    }
     // "McLean VA (+3 more)", "McLean, VA" and "McLean, VA, United States" are one place: group on
     // letters and digits, drop a trailing country, and write a trailing state name as its abbreviation
     const STATES = { alabama: 'al', alaska: 'ak', arizona: 'az', arkansas: 'ar', california: 'ca', colorado: 'co', connecticut: 'ct', delaware: 'de', florida: 'fl', georgia: 'ga', hawaii: 'hi', idaho: 'id', illinois: 'il', indiana: 'in', iowa: 'ia', kansas: 'ks', kentucky: 'ky', louisiana: 'la', maine: 'me', maryland: 'md', massachusetts: 'ma', michigan: 'mi', minnesota: 'mn', mississippi: 'ms', missouri: 'mo', montana: 'mt', nebraska: 'ne', nevada: 'nv', 'new hampshire': 'nh', 'new jersey': 'nj', 'new mexico': 'nm', 'new york': 'ny', 'north carolina': 'nc', 'north dakota': 'nd', ohio: 'oh', oklahoma: 'ok', oregon: 'or', pennsylvania: 'pa', 'rhode island': 'ri', 'south carolina': 'sc', 'south dakota': 'sd', tennessee: 'tn', texas: 'tx', utah: 'ut', vermont: 'vt', virginia: 'va', washington: 'wa', 'west virginia': 'wv', wisconsin: 'wi', wyoming: 'wy' };

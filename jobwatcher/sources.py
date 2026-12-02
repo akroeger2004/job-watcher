@@ -79,8 +79,27 @@ SOURCES = [
 # --------------------------------------------------------------------------- http
 
 
+# Set by the pipeline: a time.monotonic() value after which no more requests or retries are
+# made, so a day of slow or rate-limited boards can never push the run past the workflow's
+# time limit (the run must still finish and commit). None means no limit.
+DEADLINE = None
+
+
+def _time_left():
+    return None if DEADLINE is None else DEADLINE - time.monotonic()
+
+
+def _retry_after(exc):
+    """Seconds from a Retry-After header, if the server sent a usable one (capped at 60)."""
+    try:
+        return min(60, max(1, int(exc.headers.get("Retry-After", ""))))
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
 def http_json(url, body=None, headers=None, retries=5, timeout=60):
-    """GET (or POST when body is given) and decode JSON, retrying transient errors."""
+    """GET (or POST when body is given) and decode JSON, retrying transient errors.
+    A 429 (too many requests) waits longer each time: Retry-After if given, else 5, 10, 20, 40 s."""
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     data = None
     if body is not None:
@@ -89,6 +108,9 @@ def http_json(url, body=None, headers=None, retries=5, timeout=60):
     hdrs.update(headers or {})
     last = None
     for attempt in range(retries):
+        left = _time_left()
+        if left is not None and left <= 0:
+            raise TimeoutError("time budget for fetching is used up")
         try:
             req = urllib.request.Request(url, data=data, headers=hdrs)
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -97,24 +119,41 @@ def http_json(url, body=None, headers=None, retries=5, timeout=60):
             last = exc
             if exc.code < 500 and exc.code != 429:
                 raise
+            wait = _retry_after(exc) or (min(60, 5 * 2 ** attempt) if exc.code == 429
+                                         else 3 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
             last = exc
-        time.sleep(3 * (attempt + 1))
+            wait = 3 * (attempt + 1)
+        if attempt + 1 == retries:
+            break
+        left = _time_left()
+        if left is not None and wait >= left:
+            break
+        time.sleep(wait)
     raise last
 
 
 # ------------------------------------------------------------------------- fetch
 
 
+# Workday rate-limits busy callers (it answered GitHub's servers with 429 on 2026-12-02),
+# so its pages are requested with a short pause and the headers a browser sends.
+WORKDAY_PAUSE = 0.5
+
+
 def fetch_workday(params):
     t, n, site = params["tenant"], params["wd"], params["site"]
-    url = f"https://{t}.wd{n}.myworkdayjobs.com/wday/cxs/{t}/{site}/jobs"
+    host = f"https://{t}.wd{n}.myworkdayjobs.com"
+    url = f"{host}/wday/cxs/{t}/{site}/jobs"
+    headers = {"Origin": host, "Referer": f"{host}/en-US/{site}", "Accept-Language": "en-US"}
     out, seen = [], set()
     for term in params.get("terms") or [""]:
         offset, total = 0, None
         while total is None or offset < total:
+            if offset:
+                time.sleep(WORKDAY_PAUSE)
             page = http_json(url, {"appliedFacets": {}, "limit": 20, "offset": offset,
-                                   "searchText": term})
+                                   "searchText": term}, headers=headers)
             if total is None:  # Workday only reports the total on the first page
                 total = page.get("total", 0)
             rows = page.get("jobPostings") or []

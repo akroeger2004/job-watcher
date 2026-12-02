@@ -166,6 +166,23 @@ def test_browser_calculations_match_python_reference(tmp_path):
     assert got["within7"]["share"] == got["within7"]["removed"] / got["within7"]["eligible"]
 
 
+def test_top_locations_count_the_location_column_as_written_unless_grouping(tmp_path):
+    # the Market default must agree with a plain count of history.csv's location column
+    script = tmp_path / "loc.js"
+    script.write_text(
+        "const C=require(process.argv[2]);"
+        "const o=(l)=>({status:'open',in_role:false,location:l});"
+        "const rows=[o('McLean, VA'),o('McLean, VA'),o('McLean VA (+2 more)'),o('Plano, TX'),"
+        "{status:'removed',in_role:false,location:'Plano, TX'}];"
+        "console.log(JSON.stringify([C.topLocations(rows,{n:5}),C.topLocations(rows,{n:5,group:true})]));")
+    out = subprocess.run(NODE + [str(script), str(ROOT / "assets" / "calc.js")],
+                         capture_output=True, text=True, check=True).stdout
+    exact, grouped = json.loads(out)
+    assert exact == [{"name": "McLean, VA", "count": 2}, {"name": "McLean VA (+2 more)", "count": 1},
+                     {"name": "Plano, TX", "count": 1}]
+    assert grouped == [{"name": "McLean, VA", "count": 3}, {"name": "Plano, TX", "count": 1}]
+
+
 def test_csv_parser_handles_quotes_commas_and_blank_fields(tmp_path):
     script = tmp_path / "csv.js"
     script.write_text("const C=require(process.argv[2]);"

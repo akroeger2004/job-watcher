@@ -170,6 +170,53 @@ def test_fetch_workday_pages_until_total_and_dedupes(monkeypatch):
     assert seen_offsets == [0, 20]  # total came from the first page only
 
 
+def test_fetch_workday_sends_browser_headers(monkeypatch):
+    sent = {}
+
+    def fake(url, body=None, headers=None, **kw):
+        sent.update(headers or {})
+        return {"total": 1, "jobPostings": [{"externalPath": "/a"}]}
+
+    monkeypatch.setattr(sources, "http_json", fake)
+    sources.fetch_workday(WORKDAY)
+    assert sent["Origin"].endswith(".myworkdayjobs.com") and "Referer" in sent
+
+
+def _http_error(code, retry_after=None):
+    import email.message
+    import urllib.error
+    hdrs = email.message.Message()
+    if retry_after is not None:
+        hdrs["Retry-After"] = str(retry_after)
+    return urllib.error.HTTPError("https://x.test", code, "err", hdrs, None)
+
+
+def test_http_json_waits_and_retries_after_429(monkeypatch):
+    import io
+    answers = [_http_error(429, retry_after=7), _http_error(429), io.BytesIO(b'{"ok": true}')]
+    waits = []
+
+    def fake_urlopen(req, timeout=None):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+
+    monkeypatch.setattr(sources.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(sources.time, "sleep", waits.append)
+    assert sources.http_json("https://x.test") == {"ok": True}
+    assert waits == [7, 10]   # Retry-After first, then 5 x 2^attempt
+
+
+def test_http_json_gives_up_when_the_time_budget_is_used(monkeypatch):
+    called = []
+    monkeypatch.setattr(sources.urllib.request, "urlopen", lambda *a, **k: called.append(1))
+    monkeypatch.setattr(sources, "DEADLINE", sources.time.monotonic() - 1)
+    with pytest.raises(TimeoutError):
+        sources.http_json("https://x.test")
+    assert not called
+
+
 def test_fetch_oracle_drops_description_and_pages(monkeypatch):
     def fake(url, **kw):
         assert "limit=200" in url

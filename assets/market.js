@@ -101,20 +101,23 @@ App.boot('market', function (root, data) {
   (function () {
     const holder = el('div'), h = el('h2'), note = el('p');
     const wrap = el('section', { class: 'market-section' });
-    let region = 'all', role = 'all';
+    let region = 'all', role = 'all', group = false;
     const names = { all: 'the whole world', us: 'the United States', dfw: 'the Dallas-Fort Worth area', nwa: 'Northwest Arkansas', ar: 'Arkansas' };
     function draw() {
-      const items = Calc.topLocations(rows, { region: region, roleOnly: role === 'mine', n: 10 });
+      const items = Calc.topLocations(rows, { region: region, roleOnly: role === 'mine', group: group, n: 10 });
       h.textContent = items.length ? items[0].name + ' leads with ' + fmt(items[0].count) + ' open postings' : 'No open postings in ' + names[region];
       note.textContent = 'The ten locations with the most open postings in ' + names[region] + (role === 'mine' ? ', counting only titles in your role' : '') +
-        '. Locations are shown as each employer\'s board writes them; a posting listed in several places is counted under its first location.';
+        (group
+          ? '. Spellings of the same place are combined here (for example "McLean, VA" and "McLean VA (+2 more)").'
+          : '. Each location is counted exactly as it is written in the location column of the history file, so a posting listed in several places is counted under its first location, as written.');
       holder.replaceChildren(Charts.bars({ title: role === 'mine' ? 'Your role' : 'All postings', subtitle: 'Top locations among open postings', items: items,
         color: role === 'mine' ? 'role' : 'all', valueHeader: 'Open postings', emptyText: 'Nothing open here yet.' }));
     }
     wrap.append(h, note,
       el('div', { class: 'scope' },
         App.switcher([{ value: 'all', label: 'Worldwide' }, { value: 'us', label: 'United States' }, { value: 'dfw', label: 'DFW' }, { value: 'nwa', label: 'NW Arkansas' }, { value: 'ar', label: 'All Arkansas' }], region, function (v) { region = v; draw(); }, 'Region'),
-        App.switcher([{ value: 'all', label: 'All postings' }, { value: 'mine', label: 'My role' }], role, function (v) { role = v; draw(); }, 'Which postings')),
+        App.switcher([{ value: 'all', label: 'All postings' }, { value: 'mine', label: 'My role' }], role, function (v) { role = v; draw(); }, 'Which postings'),
+        App.switcher([{ value: 'exact', label: 'As written' }, { value: 'group', label: 'Combine spellings' }], 'exact', function (v) { group = v === 'group'; draw(); }, 'How places are counted')),
       holder);
     root.append(wrap);
     draw();

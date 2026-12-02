@@ -65,12 +65,57 @@ def test_second_run_same_day_replaces_files_and_counts_the_day_once(tmp_path):
     assert status["run_time"] == "2026-11-01T20:00:00Z"
 
 
-def test_rerun_after_a_failure_keeps_the_days_earlier_file(tmp_path):
-    pipeline.run([A], fake_fetcher({"acme": ["a"]}), tmp_path, now=at("2026-11-01", 8))
-    status = pipeline.run([A], fake_fetcher({"acme": ["a"]}, failing={"acme"}), tmp_path,
-                          now=at("2026-11-01", 20))
-    assert status["sources"][0]["ok"] is False
-    assert "acme" in list_raw(tmp_path / "raw")["2026-11-01"]
+def test_rerun_that_fails_removes_the_days_earlier_file(tmp_path):
+    # the day's raw files are the latest run's: a source that fails on the re-run has no
+    # file that day, so its postings are left unchanged for the day, as the status says
+    pipeline.run([A, B], fake_fetcher({"acme": ["a"], "beta": ["x"]}), tmp_path, now=at("2026-11-01"))
+    pipeline.run([A, B], fake_fetcher({"acme": ["a", "b"], "beta": ["x"]}), tmp_path,
+                 now=at("2026-11-02", 8))
+    status = pipeline.run([A, B], fake_fetcher({"acme": ["a", "b"], "beta": ["x"]}, failing={"acme"}),
+                          tmp_path, now=at("2026-11-02", 20))
+    assert status["sources"][0] == {"name": "acme", "ok": False, "count": 0}
+    assert sorted(list_raw(tmp_path / "raw")["2026-11-02"]) == ["beta"]
+    rows = {r["source_id"]: r for r in build_history(tmp_path / "raw")}
+    assert "b" not in rows                      # only the removed file listed it
+    assert rows["a"]["last_seen"] == "2026-11-01" and rows["a"]["status"] == "open"
+    assert status["new_today"] == 0 and status["removed_today"] == 0
+
+
+def test_failed_source_gets_a_second_try_at_the_end_of_the_run(tmp_path):
+    calls = {"acme": 0}
+
+    def flaky(src):
+        calls[src["name"]] = calls.get(src["name"], 0) + 1
+        if src["name"] == "acme" and calls["acme"] == 1:
+            raise OSError("429 Too Many Requests")
+        return [posting("a")]
+
+    status = pipeline.run([A, B], flaky, tmp_path, now=at("2026-11-01"))
+    assert calls["acme"] == 2 and calls["beta"] == 1
+    assert all(s["ok"] for s in status["sources"])
+    assert sorted(list_raw(tmp_path / "raw")["2026-11-01"]) == ["acme", "beta"]
+
+
+def test_workday_boards_are_called_one_at_a_time(tmp_path):
+    import threading
+    import time
+    lock, active, peak = threading.Lock(), {"workday": 0, "other": 0}, {"workday": 0, "other": 0}
+    srcs = [{**cfg(f"wd{i}", f"WD {i}"), "ats": "workday"} for i in range(4)] + \
+           [{**cfg(f"jb{i}", f"JB {i}"), "ats": "jibe"} for i in range(3)]
+
+    def fetch(src):
+        kind = "workday" if src["ats"] == "workday" else "other"
+        with lock:
+            active[kind] += 1
+            peak[kind] = max(peak[kind], active[kind])
+        time.sleep(0.05)
+        with lock:
+            active[kind] -= 1
+        return [posting("a")]
+
+    pipeline.run(srcs, fetch, tmp_path, now=at("2026-11-01"))
+    assert peak["workday"] == 1      # Workday boards never overlap each other
+    assert peak["other"] > 1         # other boards still run in parallel
 
 
 def test_history_is_rebuilt_from_raw_files_alone(tmp_path):

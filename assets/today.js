@@ -68,8 +68,9 @@ App.boot('today', function (root, data) {
     return box;
   }
 
-  // the lists show US-based postings by default; the counts above are for every posting
-  let where = 'us';
+  // the lists show every new and removed posting by default, matching the counts above;
+  // the switch narrows them to postings located in the United States
+  let where = 'all';
   const lists = el('div');
   const section = function (title, all, none) {
     const list = all.filter(function (r) { return Calc.inRegion(r.location, where); });
@@ -81,6 +82,6 @@ App.boot('today', function (root, data) {
     lists.replaceChildren(section('New postings', newRows, 'No postings first seen in the latest run.'),
       section('Removed postings', removedRows, 'No postings removed in the latest run.'));
   };
-  root.append(el('div', { class: 'scope' }, App.switcher([{ value: 'us', label: 'United States' }, { value: 'all', label: 'Worldwide' }], where, function (v) { where = v; drawLists(); }, 'Where the postings are')), lists);
+  root.append(el('div', { class: 'scope' }, App.switcher([{ value: 'all', label: 'Worldwide' }, { value: 'us', label: 'United States' }], where, function (v) { where = v; drawLists(); }, 'Where the postings are')), lists);
   drawLists();
 });

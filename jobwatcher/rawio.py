@@ -34,6 +34,17 @@ def write_raw(raw_dir, day, source_cfg, postings, fetched_at=""):
     return path
 
 
+def remove_raw(raw_dir, day, source):
+    """Delete a source's file for a day, if there is one. A re-run in which the source
+    fails must not leave the earlier run's file behind: the day's raw files are the
+    latest run's, and a source that fails has no raw file that day."""
+    path = raw_path(raw_dir, day, source)
+    if path.exists():
+        path.unlink()
+        return True
+    return False
+
+
 def read_raw(path):
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         return json.load(fh)

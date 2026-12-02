@@ -15,7 +15,7 @@ App.boot('browse', function (root, data) {
     try { localStorage.setItem(KEY, JSON.stringify(Array.from(shortlist))); } catch (e) { /* ignore */ }
   }
 
-  const state = { role: 'mine', region: 'us', employer: '', location: '', days: '', q: '', sort: 'new', starred: false, limit: 100 };
+  const state = { role: 'mine', region: 'all', employer: '', location: '', days: '', q: '', sort: 'new', starred: false, limit: 100 };
   const DAY_BANDS = { '': null, '0-1': [0, 1], '2-7': [2, 7], '8-14': [8, 14], '15-30': [15, 30], '31+': [31, Infinity] };
 
   function matches(r, ignoreRegion) {
@@ -48,7 +48,7 @@ App.boot('browse', function (root, data) {
 
   // ---- controls ----
   const employers = Array.from(new Set(open.map(function (r) { return r.employer; }))).sort();
-  const topPlaces = Calc.topLocations(open, { n: 60 }).map(function (l) { return l.name; });
+  const topPlaces = Calc.topLocations(open, { n: 60, group: true }).map(function (l) { return l.name; });
   const results = el('div', { class: 'card', 'aria-live': 'polite' });
   const count = el('p', { class: 'result-count' });
   const note = el('p', { class: 'muted', style: 'margin:-4px 0 8px;font-size:.875rem' });
@@ -122,11 +122,11 @@ App.boot('browse', function (root, data) {
   const locList = el('datalist', { id: 'places' }, topPlaces.map(function (p) { return el('option', { value: p }); }));
   root.append(
     el('header', { class: 'page-head' }, el('h1', { text: 'Browse' }),
-      el('p', { class: 'muted', text: 'Open postings as of ' + lastRun + '. Your role means entry-level FP&A and wealth management titles. Jobs are limited to the United States unless you choose Worldwide.' })),
+      el('p', { class: 'muted', text: 'Open postings as of ' + lastRun + '. Your role means entry-level FP&A and wealth management titles. Choose United States, DFW or Arkansas to narrow the list by region.' })),
     el('section', { class: 'card' },
       el('div', { class: 'chips' },
         App.switcher([{ value: 'mine', label: 'My role' }, { value: 'all', label: 'All postings' }], state.role, function (v) { state.role = v; changed(); }, 'Which postings'),
-        App.switcher([{ value: 'us', label: 'United States' }, { value: 'dfw', label: 'DFW' }, { value: 'nwa', label: 'NW Arkansas' }, { value: 'ar', label: 'All Arkansas' }, { value: 'all', label: 'Worldwide' }],
+        App.switcher([{ value: 'all', label: 'Worldwide' }, { value: 'us', label: 'United States' }, { value: 'dfw', label: 'DFW' }, { value: 'nwa', label: 'NW Arkansas' }, { value: 'ar', label: 'All Arkansas' }],
           state.region, function (v) { state.region = v; changed(); }, 'Region'),
         starBtn),
       el('div', { class: 'controls' },
