@@ -49,7 +49,7 @@ App.boot('browse', function (root, data) {
   // ---- controls ----
   const employers = Array.from(new Set(open.map(function (r) { return r.employer; }))).sort();
   const topPlaces = Calc.topLocations(open, { n: 60, group: true }).map(function (l) { return l.name; });
-  const results = el('div', { class: 'card', 'aria-live': 'polite' });
+  const results = el('div', { class: 'pinboard', 'aria-live': 'polite' });
   const count = el('p', { class: 'result-count' });
   const note = el('p', { class: 'muted', style: 'margin:-4px 0 8px;font-size:.875rem' });
 
@@ -123,7 +123,7 @@ App.boot('browse', function (root, data) {
   root.append(
     el('header', { class: 'page-head' }, el('h1', { text: 'Browse' }),
       el('p', { class: 'muted', text: 'Open postings as of ' + lastRun + '. Your role means entry-level FP&A and wealth management titles. Choose United States, DFW or Arkansas to narrow the list by region.' })),
-    el('section', { class: 'card' },
+    el('section', { class: 'card clipboard' },
       el('div', { class: 'chips' },
         App.switcher([{ value: 'mine', label: 'My role' }, { value: 'all', label: 'All postings' }], state.role, function (v) { state.role = v; changed(); }, 'Which postings'),
         App.switcher([{ value: 'all', label: 'Worldwide' }, { value: 'us', label: 'United States' }, { value: 'dfw', label: 'DFW' }, { value: 'nwa', label: 'NW Arkansas' }, { value: 'ar', label: 'All Arkansas' }],

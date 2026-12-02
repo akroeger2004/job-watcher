@@ -15,14 +15,25 @@ App.boot('today', function (root, data) {
       el('strong', { text: when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }),
       ' (' + status.run_time.replace('T', ' ').replace('Z', ' UTC') + ')')));
 
+  // each count is shown on a split-flap board: one flap per digit (screen readers get the number)
+  let flapNo = 0;
   const tile = function (label, value) {
-    return el('div', { class: 'tile' }, el('div', { class: 'label', text: label }), el('div', { class: 'value', text: App.fmtInt(value) }));
+    const text = App.fmtInt(value);
+    return el('div', { class: 'tile' }, el('div', { class: 'label', text: label }),
+      el('div', { class: 'value' },
+        el('span', { class: 'sr-only', text: text }),
+        el('span', { class: 'flaps', 'aria-hidden': 'true' }, text.split('').map(function (ch) {
+          return el('span', { class: ch === ',' ? 'flap sep' : 'flap', style: '--i:' + (flapNo++), text: ch });
+        }))));
   };
-  root.append(el('section', { class: 'tiles', 'aria-label': 'Counts from the latest run' },
-    tile('Days with a successful run', status.days_with_success),
-    tile('Open postings', status.open),
-    tile('New today', status.new_today),
-    tile('Removed today', status.removed_today)));
+  root.append(el('section', { class: 'board-panel', 'aria-label': 'Counts from the latest run' },
+    el('div', { class: 'board-head' }, el('span', { text: 'Today’s board' }),
+      el('span', { class: 'when', text: 'Run ' + status.run_time.replace('T', ' ').replace(/:\d\dZ$/, ' UTC') })),
+    el('div', { class: 'tiles' },
+      tile('Days with a successful run', status.days_with_success),
+      tile('Open postings', status.open),
+      tile('New today', status.new_today),
+      tile('Removed today', status.removed_today))));
 
   if (status.days_with_success === 1) {
     root.append(el('p', { class: 'notice' },
@@ -34,7 +45,7 @@ App.boot('today', function (root, data) {
     return (a.ok - b.ok) || (a.name < b.name ? -1 : 1);
   });
   const failed = sources.filter(function (s) { return !s.ok; }).length;
-  root.append(el('section', { class: 'card' },
+  root.append(el('section', { class: 'card board' },
     el('h2', { text: 'Sources' }),
     el('p', { class: 'muted', text: failed ? failed + ' of ' + sources.length + ' sources failed in the latest run. Their postings are left unchanged for today.'
       : 'All ' + sources.length + ' sources answered in the latest run.' }),
@@ -72,15 +83,15 @@ App.boot('today', function (root, data) {
   // the switch narrows them to postings located in the United States
   let where = 'all';
   const lists = el('div');
-  const section = function (title, all, none) {
+  const section = function (title, all, none, kind) {
     const list = all.filter(function (r) { return Calc.inRegion(r.location, where); });
     const heading = title + ' (' + App.fmtInt(list.length) + (where === 'us' ? ' in the US of ' + App.fmtInt(all.length) : '') + ')';
-    return el('section', { class: 'card' }, el('h2', { text: heading }),
-      list.length ? postingList(list) : el('p', { class: 'muted', text: none }));
+    return el('section', { class: 'pin-section ' + kind }, el('h2', { text: heading }),
+      list.length ? postingList(list) : el('p', { class: 'notice', text: none }));
   };
   const drawLists = function () {
-    lists.replaceChildren(section('New postings', newRows, 'No postings first seen in the latest run.'),
-      section('Removed postings', removedRows, 'No postings removed in the latest run.'));
+    lists.replaceChildren(section('New postings', newRows, 'No postings first seen in the latest run.', 'new'),
+      section('Removed postings', removedRows, 'No postings removed in the latest run.', 'removed'));
   };
   root.append(el('div', { class: 'scope' }, App.switcher([{ value: 'all', label: 'Worldwide' }, { value: 'us', label: 'United States' }], where, function (v) { where = v; drawLists(); }, 'Where the postings are')), lists);
   drawLists();

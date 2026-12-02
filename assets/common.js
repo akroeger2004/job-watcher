@@ -56,7 +56,8 @@
   function renderNav(active) {
     const nav = el('nav', { class: 'nav', 'aria-label': 'Main' },
       el('div', { class: 'nav-inner' },
-        el('a', { class: 'brand', href: 'index.html' }, el('span', { class: 'brand-mark', 'aria-hidden': 'true' }), 'Job Watcher'),
+        el('a', { class: 'brand', href: 'index.html' }, el('span', { class: 'brand-mark', 'aria-hidden': 'true' }), 'Job Watcher',
+          el('span', { class: 'brand-sub', text: 'Daily board' })),
         el('ul', { class: 'nav-links' }, PAGES.map(function (p) {
           return el('li', null, el('a', { href: p.href, 'aria-current': p.key === active ? 'page' : false }, p.label));
         })),
