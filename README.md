@@ -18,7 +18,11 @@ Financial Data Analytics course project. Built with Claude Code.
 1. A GitHub Actions workflow (`daily.yml`) runs once a day.
 2. `jobwatcher/pipeline.py` calls every source and saves what it returns, compressed, to
    `data/raw/<date>/<source>.json.gz`. A source that fails writes no file that day; the failure
-   is recorded in `data/status.json` and the run carries on.
+   is recorded in `data/status.json` and the run carries on. Workday rate-limits busy callers
+   (it answered GitHub's servers with "429 Too Many Requests" on 2026-12-02), so Workday boards
+   are called one at a time with a short pause between pages, a 429 is retried with longer
+   waits, and every source that failed gets one more try at the end of the run. Fetching is
+   capped at 30 minutes so the run always gets to the build and the commit.
 3. `jobwatcher/build.py` builds `data/history.csv` from the raw files alone.
 4. The pipeline writes `data/status.json` and opens a GitHub Issue titled with the date that
    lists the new and removed postings (each with a link), then closes the previous day's issue.
@@ -28,7 +32,8 @@ Financial Data Analytics course project. Built with Claude Code.
 
 A successful run is one that finishes and commits, even when some sources failed. A second run
 on the same day replaces that day's raw files, rebuilds the history and updates that day's issue,
-so each day counts once.
+so each day counts once. A source that fails on the re-run has the earlier run's file for that day
+removed, so the day's raw files always match the latest run's status.
 
 ## Build the history from the raw files
 
@@ -95,11 +100,14 @@ the data, not when the data is saved:
   States" wins, then a country name or Canadian province rules a place out, then a US state
   (abbreviation or name) makes it US, then well-known foreign cities, then well-known US cities
   written without a state. A location that matches none of these counts as not US.
-- **Browse** and the lists on **Today** show the United States by default, with a switch for
-  Worldwide (and for DFW, Northwest Arkansas and all of Arkansas on Browse). Browse says how many
-  postings with no clear location are left out.
+- **Browse** and the lists on **Today** show every posting by default, with a switch for the
+  United States (and for DFW, Northwest Arkansas and all of Arkansas on Browse). With the United
+  States switch on, Browse says how many postings with no clear location are left out.
 - **Market** keeps the definitions in the assignment as its default (all postings), and has a
   United States switch on the "open postings per employer" and "top locations" sections.
+- **Top locations** counts the `location` column exactly as written by default, so it matches a
+  count of `data/history.csv`. A "Combine spellings" switch groups the same place written
+  differently ("McLean, VA" and "McLean VA (+2 more)").
 - A Workday posting listed in several places only says "3 Locations", so its location is read
   from the first segment of the posting's own URL, which is its primary place, and shown as
   `McLean VA (+2 more)`. Postings that give no place at all stay "Multiple locations".
@@ -128,7 +136,7 @@ Every posting the employer's board returns is kept in the history; the rule only
 |---|---|
 | `jobwatcher/sources.py` | The 19 sources, how to call each applicant tracking system, and the conversion of each to the common columns |
 | `jobwatcher/role.py` | The title rule |
-| `jobwatcher/rawio.py` | Writes and reads the compressed raw files |
+| `jobwatcher/rawio.py` | Writes, reads and removes the compressed raw files |
 | `jobwatcher/build.py` | Builds `data/history.csv` from the raw files (`python -m jobwatcher.build`) |
 | `jobwatcher/status.py` | Builds `data/status.json` |
 | `jobwatcher/issue.py` | Writes and publishes the daily GitHub Issue |
@@ -138,7 +146,7 @@ Every posting the employer's board returns is kept in the history; the rule only
 | `tests/test_role.py` | Tests of the title rule |
 | `tests/test_sources.py` | Tests of the conversion of each source to the common columns and of the fetchers |
 | `tests/test_history.py` | Tests of the first-seen, last-seen, removed and first-run logic and of the deterministic build |
-| `tests/test_pipeline.py` | Tests of the daily run: failed sources, status counts, same-day re-runs and issue text |
+| `tests/test_pipeline.py` | Tests of the daily run: failed sources, the second try, Workday boards one at a time, status counts, same-day re-runs and issue text |
 | `tests/test_issue.py` | Tests of how the daily GitHub Issue is created, updated, reopened and the previous one closed |
 | `tests/test_us_filter.py` | Tests of the United States location check on real location strings |
 | `tests/test_market_calc.py` | Runs `assets/calc.js` under Node and checks every Market number against Python |
