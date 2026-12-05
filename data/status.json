@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-05T19:21:03Z",
+  "run_time": "2026-12-05T23:15:19Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 22,
-  "open": 10275,
-  "new_today": 17,
-  "removed_today": 69,
+  "open": 10274,
+  "new_today": 18,
+  "removed_today": 71,
   "sources": [
     {
       "name": "blackrock",
@@ -14,7 +14,7 @@
     {
       "name": "broadridge",
       "ok": true,
-      "count": 307
+      "count": 306
     },
     {
       "name": "cambridgeassociates",
@@ -49,7 +49,7 @@
     {
       "name": "invesco",
       "ok": true,
-      "count": 203
+      "count": 204
     },
     {
       "name": "jpmorgan",
@@ -74,7 +74,7 @@
     {
       "name": "statestreet",
       "ok": true,
-      "count": 929
+      "count": 928
     },
     {
       "name": "stephens",
