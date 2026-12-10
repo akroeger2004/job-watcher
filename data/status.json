@@ -1,30 +1,30 @@
 {
-  "run_time": "2026-12-09T02:37:16Z",
+  "run_time": "2026-12-10T01:33:33Z",
   "first_run_date": "2026-11-13",
-  "days_with_success": 25,
-  "open": 10598,
-  "new_today": 19,
-  "removed_today": 33,
+  "days_with_success": 26,
+  "open": 10630,
+  "new_today": 392,
+  "removed_today": 416,
   "sources": [
     {
       "name": "blackrock",
       "ok": true,
-      "count": 245
+      "count": 253
     },
     {
       "name": "broadridge",
       "ok": true,
-      "count": 304
+      "count": 308
     },
     {
       "name": "cambridgeassociates",
       "ok": true,
-      "count": 47
+      "count": 46
     },
     {
       "name": "capitalone",
       "ok": true,
-      "count": 2059
+      "count": 2088
     },
     {
       "name": "carlyle",
@@ -34,7 +34,7 @@
     {
       "name": "firstcitizens",
       "ok": true,
-      "count": 362
+      "count": 367
     },
     {
       "name": "fortress",
@@ -44,22 +44,22 @@
     {
       "name": "gmfinancial",
       "ok": true,
-      "count": 113
+      "count": 112
     },
     {
       "name": "invesco",
       "ok": true,
-      "count": 199
+      "count": 197
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2626
+      "count": 2604
     },
     {
       "name": "lpl",
       "ok": true,
-      "count": 330
+      "count": 327
     },
     {
       "name": "marcusmillichap",
@@ -69,12 +69,12 @@
     {
       "name": "pnc",
       "ok": true,
-      "count": 1995
+      "count": 2000
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 919
+      "count": 930
     },
     {
       "name": "stephens",
@@ -84,22 +84,22 @@
     {
       "name": "texascapital",
       "ok": true,
-      "count": 110
+      "count": 112
     },
     {
       "name": "troweprice",
       "ok": true,
-      "count": 139
+      "count": 134
     },
     {
       "name": "tyson",
       "ok": true,
-      "count": 721
+      "count": 722
     },
     {
       "name": "welltower",
       "ok": true,
-      "count": 93
+      "count": 94
     }
   ]
 }
