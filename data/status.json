@@ -1,15 +1,15 @@
 {
-  "run_time": "2026-12-11T04:28:18Z",
+  "run_time": "2026-12-11T08:32:08Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 27,
-  "open": 10595,
-  "new_today": 278,
-  "removed_today": 341,
+  "open": 10532,
+  "new_today": 289,
+  "removed_today": 422,
   "sources": [
     {
       "name": "blackrock",
       "ok": true,
-      "count": 259
+      "count": 256
     },
     {
       "name": "broadridge",
@@ -34,7 +34,7 @@
     {
       "name": "firstcitizens",
       "ok": true,
-      "count": 365
+      "count": 364
     },
     {
       "name": "fortress",
@@ -49,17 +49,17 @@
     {
       "name": "invesco",
       "ok": true,
-      "count": 202
+      "count": 203
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2571
+      "count": 2553
     },
     {
       "name": "lpl",
       "ok": true,
-      "count": 329
+      "count": 327
     },
     {
       "name": "marcusmillichap",
@@ -74,7 +74,7 @@
     {
       "name": "statestreet",
       "ok": true,
-      "count": 913
+      "count": 912
     },
     {
       "name": "stephens",
@@ -94,7 +94,7 @@
     {
       "name": "tyson",
       "ok": true,
-      "count": 744
+      "count": 705
     },
     {
       "name": "welltower",
