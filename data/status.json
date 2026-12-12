@@ -1,25 +1,25 @@
 {
-  "run_time": "2026-12-12T04:18:01Z",
+  "run_time": "2026-12-12T08:45:13Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 28,
-  "open": 10537,
-  "new_today": 238,
-  "removed_today": 280,
+  "open": 10489,
+  "new_today": 91,
+  "removed_today": 150,
   "sources": [
     {
       "name": "blackrock",
-      "ok": true,
-      "count": 259
+      "ok": false,
+      "count": 0
     },
     {
       "name": "broadridge",
-      "ok": true,
-      "count": 297
+      "ok": false,
+      "count": 0
     },
     {
       "name": "cambridgeassociates",
-      "ok": true,
-      "count": 43
+      "ok": false,
+      "count": 0
     },
     {
       "name": "capitalone",
@@ -28,8 +28,8 @@
     },
     {
       "name": "carlyle",
-      "ok": true,
-      "count": 56
+      "ok": false,
+      "count": 0
     },
     {
       "name": "firstcitizens",
@@ -48,18 +48,18 @@
     },
     {
       "name": "invesco",
-      "ok": true,
-      "count": 207
+      "ok": false,
+      "count": 0
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2519
+      "count": 2508
     },
     {
       "name": "lpl",
-      "ok": true,
-      "count": 333
+      "ok": false,
+      "count": 0
     },
     {
       "name": "marcusmillichap",
@@ -68,13 +68,13 @@
     },
     {
       "name": "pnc",
-      "ok": true,
-      "count": 2000
+      "ok": false,
+      "count": 0
     },
     {
       "name": "statestreet",
-      "ok": true,
-      "count": 911
+      "ok": false,
+      "count": 0
     },
     {
       "name": "stephens",
@@ -88,13 +88,13 @@
     },
     {
       "name": "troweprice",
-      "ok": true,
-      "count": 138
+      "ok": false,
+      "count": 0
     },
     {
       "name": "tyson",
-      "ok": true,
-      "count": 731
+      "ok": false,
+      "count": 0
     },
     {
       "name": "welltower",
