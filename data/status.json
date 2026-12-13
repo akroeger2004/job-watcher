@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-13T02:59:31Z",
+  "run_time": "2026-12-13T06:51:21Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 29,
-  "open": 10473,
+  "open": 10463,
   "new_today": 148,
-  "removed_today": 195,
+  "removed_today": 205,
   "sources": [
     {
       "name": "blackrock",
@@ -94,7 +94,7 @@
     {
       "name": "tyson",
       "ok": true,
-      "count": 704
+      "count": 694
     },
     {
       "name": "welltower",
