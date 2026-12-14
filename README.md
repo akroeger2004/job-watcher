@@ -24,16 +24,43 @@ Financial Data Analytics course project. Built with Claude Code.
    waits, and every source that failed gets one more try at the end of the run. Fetching is
    capped at 30 minutes so the run always gets to the build and the commit.
 3. `jobwatcher/build.py` builds `data/history.csv` from the raw files alone.
-4. The pipeline writes `data/status.json` and opens a GitHub Issue titled with the date that
+4. `jobwatcher/details.py` saves the job description of each new open in-role posting to
+   `data/details/<source>.json` (Workday and Oracle boards; at most 10 minutes, and a failure
+   here never stops the run). Descriptions of postings removed more than 60 days ago are dropped.
+5. The pipeline writes `data/status.json` and opens a GitHub Issue titled with the date that
    lists the new and removed postings (each with a link), then closes the previous day's issue.
    The issue is opened every day, even when nothing changed.
-5. The workflow commits the raw files, the history and the status to the repository, and
+6. The workflow commits the raw files, the history, the descriptions and the status to the repository, and
    GitHub Pages serves the site from the repository root.
 
 A successful run is one that finishes and commits, even when some sources failed. A second run
 on the same day replaces that day's raw files, rebuilds the history and updates that day's issue,
 so each day counts once. A source that fails on the re-run has the earlier run's file for that day
 removed, so the day's raw files always match the latest run's status.
+
+## Using it for a job search
+
+The site is also a private tracker for the search itself. Everything you enter (applications,
+notes, preferences, resume text) is saved only in your browser's local storage. It is never
+committed or sent anywhere, because this repository and the site are public.
+
+- **Best matches.** Every posting gets a match score from 0 to 100: up to 55 points for the title
+  (an in-role title, plus your focus terms), 30 for the place (DFW and Northwest Arkansas by
+  default, then remote, then elsewhere in the US), and 15 for how new it is; a senior title loses
+  30 and an exclude term makes it 0. Today shows the 12 best open matches and Browse can sort by
+  match. Change the preferences on My search.
+- **Application tracker (My search).** The star saves a posting. Each application has a stage
+  (Saved, Applied, Interviewing, Offer, Rejected, Withdrawn), applied and follow-up dates, a
+  contact, the resume version you sent and notes. The to-do list flags follow-ups due, no response
+  10 days after applying, saved postings that were removed from the job board and saved postings
+  you have not applied to after a week.
+- **Dashboard (My search).** Saved, applications, interviews, offers and response rate;
+  applications per week; how many applications reached each step; response rate by employer;
+  the median days from applying to a response.
+- **Resume keyword check (posting page).** Each posting has its own page with the description and
+  a list of the skills it mentions that your resume text does not, most mentioned first, with the
+  terms highlighted in the description. For boards without a description feed, paste it in.
+- **Backup.** My search can download your data as a JSON file and restore it on another device.
 
 ## Build the history from the raw files
 
@@ -141,6 +168,7 @@ Every posting the employer's board returns is kept in the history; the rule only
 | `jobwatcher/status.py` | Builds `data/status.json` |
 | `jobwatcher/issue.py` | Writes and publishes the daily GitHub Issue |
 | `jobwatcher/pipeline.py` | The daily run (`python -m jobwatcher.pipeline --issue`) |
+| `jobwatcher/details.py` | Saves job descriptions for in-role postings (`python -m jobwatcher.details` fills in missing ones) |
 | `jobwatcher/__init__.py` | Marks `jobwatcher` as a Python package |
 | `tests/conftest.py` | Shared test helpers for building raw files |
 | `tests/test_role.py` | Tests of the title rule |
@@ -150,6 +178,8 @@ Every posting the employer's board returns is kept in the history; the rule only
 | `tests/test_issue.py` | Tests of how the daily GitHub Issue is created, updated, reopened and the previous one closed |
 | `tests/test_us_filter.py` | Tests of the United States location check on real location strings |
 | `tests/test_market_calc.py` | Runs `assets/calc.js` under Node and checks every Market number against Python |
+| `tests/test_details.py` | Tests of the job description step: what is fetched, caching, pruning, failures and the detail requests |
+| `tests/test_tracker_js.py` | Runs `assets/tracker.js` under Node: match scores, keyword check, the tracker store, backup, dashboard and to-do list |
 | `pyproject.toml` | Project metadata and pytest settings |
 | `.gitignore`, `.gitattributes` | Ignore rules and line-ending rules (raw `.gz` files are binary) |
 | `data/raw/.gitkeep` | Keeps the raw data folder in the repository |
@@ -159,12 +189,16 @@ Every posting the employer's board returns is kept in the history; the rule only
 | `data/raw/<date>/<source>.json.gz` | What each source returned that day |
 | `data/history.csv` | One row per posting (see columns below) |
 | `data/status.json` | Describes the latest run |
+| `data/details/<source>.json` | Job descriptions of in-role postings, by the source's own ID |
 | `index.html` | Today page: last run, source status, counts, new and removed postings |
-| `browse.html` | Browse page: open postings, role switch, region, filters, search, sort, shortlist |
+| `browse.html` | Browse page: open postings, role switch, region, filters, search, sort by best match or date, save to My search |
+| `search.html` | My search: to-do list, dashboard, applications, preferences, resume text, backup (stored in the browser only) |
+| `posting.html` | One posting: match score, your application, description and resume keyword check |
 | `market.html` | Market page: six sections computed in the browser from the history file |
 | `assets/calc.js` | The Market calculations (pure functions, also run under Node by the tests) |
+| `assets/tracker.js` | The tracker store, match scores, keyword check and dashboard numbers (pure functions, also run under Node) |
 | `assets/common.js`, `assets/charts.js`, `assets/style.css` | Shared navigation, data loading, charts and styles |
-| `assets/today.js`, `assets/browse.js`, `assets/market.js` | Page scripts |
+| `assets/today.js`, `assets/browse.js`, `assets/search.js`, `assets/posting.js`, `assets/market.js` | Page scripts |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Make the site installable and usable offline |
 | `tools/make_icons.py` | Draws the app icons |
 

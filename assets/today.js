@@ -15,6 +15,26 @@ App.boot('today', function (root, data) {
       el('strong', { text: when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) }),
       ' (' + status.run_time.replace('T', ' ').replace('Z', ' UTC') + ')')));
 
+  // things to do from My search (follow-ups due, saved postings that were removed)
+  const due = Tracker.todo(App.store, Tracker.today(), data.byId);
+  if (due.length) {
+    root.append(el('p', { class: 'notice' }, el('strong', { text: due.length + (due.length === 1 ? ' thing' : ' things') + ' to do in your search. ' }),
+      due[0].app.title + ' (' + due[0].app.employer + '): ' + due[0].text + '. ', el('a', { href: 'search.html', text: 'Open My search' })));
+  }
+
+  // best matches for you: open postings ranked by your preferences on My search
+  const best = Tracker.bestMatches(rows, App.store.prefs, data.lastRun, { n: 12, min: 60 });
+  root.append(el('section', { class: 'pin-section best' },
+    el('h2', { text: 'Best matches for you (' + best.length + ')' }),
+    el('p', { class: 'muted', text: 'Open postings ranked by role, level, location and how new they are. Change what counts on My search, under Preferences.' }),
+    best.length ? el('ul', { class: 'postings' }, best.map(function (m) {
+      const r = m.row;
+      return el('li', null,
+        el('a', { href: App.postingHref(r.posting_id), text: r.title || '(untitled)' }),
+        el('span', { class: 'meta', text: r.employer + (r.location ? ' · ' + r.location : '') + ' · first seen ' + r.first_seen }),
+        el('span', { class: 'best-foot' }, App.matchBadge(m), App.saveButton(r)));
+    })) : el('p', { class: 'notice', text: 'No open posting scores 60 or more right now. Loosen your preferences on My search or check Browse.' })));
+
   // each count is shown on a split-flap board: one flap per digit (screen readers get the number)
   let flapNo = 0;
   const tile = function (label, value) {

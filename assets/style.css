@@ -195,11 +195,12 @@ details > summary { cursor: pointer; display: inline-block; margin: 14px 0 6px; 
 .card.clipboard::after { content: ""; position: absolute; top: -6px; left: 50%; width: 52px; height: 8px; margin-left: -26px; border-radius: 4px; background: #0f1115; }
 .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; align-items: end; margin-bottom: 4px; }
 .controls label { display: grid; gap: 5px; font: 600 .68rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-input[type="search"], input[type="text"], select {
+input[type="search"], input[type="text"], input[type="date"], input[type="number"], select, textarea {
   font: 400 1rem/1.3 var(--body); color: var(--ink); background: #fff; border: 1.5px solid rgba(28, 31, 38, .3);
   border-radius: 3px; padding: 8px 10px; min-height: 42px; width: 100%; letter-spacing: normal; text-transform: none;
 }
-input[type="search"]:focus, select:focus { border-color: var(--accent); }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+textarea { min-height: 0; resize: vertical; font: 400 .95rem/1.45 var(--body); }
 .seg-switch { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 3px; overflow: hidden; background: var(--paper); max-width: 100%; }
 .seg-switch button { font: 600 .74rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 10px 14px; border: 0; background: var(--paper); color: var(--ink-2); cursor: pointer; min-height: 40px; }
 .seg-switch button + button { border-left: 1.5px solid var(--ink); }
@@ -215,8 +216,14 @@ input[type="search"]:focus, select:focus { border-color: var(--accent); }
 .pinboard .job { display: flex; flex-direction: column; min-height: 170px; padding-right: 44px; }
 .pinboard .job .title { order: 1; font-weight: 600; line-height: 1.3; }
 .pinboard .job .meta { order: 2; margin-top: 8px; color: var(--ink-2); font: .74rem/1.45 var(--mono); }
-.pinboard .job .actions { order: 3; margin-top: auto; padding-top: 12px; }
-.pinboard .job .star { position: absolute; top: 8px; right: 6px; }
+.pinboard .job .actions { order: 4; margin-top: auto; padding-top: 12px; }
+.pinboard .job .match-row { order: 3; margin-top: 8px; }
+.pinboard .job .save-box { position: absolute; top: 8px; right: 6px; }
+/* once applied, the star becomes a wider stage tag: move the title down so they never overlap */
+.pinboard .job:has(.stage-chip) { padding-top: 40px; }
+.pinboard .job .save-box .stage-chip { margin-top: 4px; }
+.pinboard .job .title-link { color: var(--ink); text-decoration: none; }
+.pinboard .job .title-link:hover { text-decoration: underline; }
 /* Apply: a tear-off tab along the bottom of the card */
 .apply { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 -44px -14px -16px; padding: 11px 10px 12px;
   border-top: 2px dashed rgba(28, 31, 38, .35); color: var(--ink); background: transparent; text-decoration: none; border-radius: 0 0 3px 3px;
@@ -280,6 +287,93 @@ input[type="search"]:focus, select:focus { border-color: var(--accent); }
 .chart-table { margin-top: 4px; }
 .scope { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
 .tip { position: fixed; z-index: 50; pointer-events: none; background: var(--board); color: var(--amber); font: 600 .76rem/1.35 var(--mono); padding: 6px 10px; border-radius: 3px; max-width: 280px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6); }
+
+/* ---- My search, the posting page and the tracker pieces on every page ---- */
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 9px 14px; border-radius: 3px; cursor: pointer;
+  font: 600 .74rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+  color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); }
+.btn:hover { background: var(--paper-2); }
+.btn.primary { background: var(--board); color: var(--amber); border-color: var(--board); }
+.btn.primary:hover { background: #262b34; }
+.btn.small { min-height: 32px; padding: 6px 10px; font-size: .66rem; }
+.link-btn.danger { color: var(--bad); }
+.posting-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 4px; }
+.posting-head h1 { font-size: clamp(2.2rem, 5.5vw, 3.6rem); line-height: .95; }
+.stack { display: grid; gap: 10px; }
+.hint { font: 400 .78rem/1.35 var(--body); letter-spacing: normal; text-transform: none; color: var(--ink-3); }
+
+/* match score: a stamped tag */
+.match { display: inline-block; padding: 2px 8px; border-radius: 2px; font: 600 .7rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  border: 1.5px solid currentColor; cursor: help; }
+.match.hi { color: var(--good); background: rgba(31, 122, 77, .08); }
+.match.mid { color: #9a5b00; background: rgba(227, 162, 26, .1); }
+.match.lo { color: var(--ink-3); }
+.reasons { margin: 8px 0 10px; padding-left: 20px; }
+.reasons li { margin: 2px 0; }
+
+/* the star's place on Today's best matches, and the stage chip that replaces it */
+.best-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.pin-section.best > h2 { color: var(--accent); }
+.pin-section.best .postings li { border-top: 4px solid var(--accent); }
+.save-box { display: inline-flex; }
+.stage-chip { display: inline-block; padding: 3px 8px; border-radius: 2px; font: 600 .66rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+  text-decoration: none; color: #fff; background: var(--ink-2); }
+.stage-chip.stage-saved { background: #e3a21a; color: var(--ink); }
+.stage-chip.stage-applied { background: var(--accent); }
+.stage-chip.stage-interviewing { background: var(--role); color: var(--ink); }
+.stage-chip.stage-offer { background: var(--good); }
+.stage-chip.stage-rejected, .stage-chip.stage-withdrawn { background: var(--ink-3); }
+
+/* the application editor */
+.editor { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 12px; }
+.editor label { display: grid; gap: 5px; font: 600 .68rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.editor label.wide, .editor .editor-actions { grid-column: 1 / -1; }
+
+/* My search: to do, applications, settings */
+.todo { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.todo li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) auto; gap: 8px 14px; align-items: center;
+  padding: 10px 12px; border-left: 5px solid var(--accent); background: var(--paper-2); border-radius: 2px; }
+.todo li.todo-followup { border-left-color: var(--role); }
+.todo li.todo-removed { border-left-color: var(--bad); }
+.todo li.todo-stale { border-left-color: #e3a21a; }
+.todo a { font-weight: 600; color: var(--ink); }
+.todo .meta { display: block; font: .74rem/1.4 var(--mono); color: var(--ink-2); }
+.todo-why { font-size: .9rem; }
+.todo-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px 18px; margin-top: 16px; align-items: start; }
+.apps > .empty { grid-column: 1 / -1; }
+.app-card { position: relative; background: var(--paper); border-radius: 3px; padding: 16px 16px 12px; box-shadow: var(--shadow); }
+.app-card h3 { font-size: 1rem; line-height: 1.3; margin: 8px 0 4px; }
+.app-card h3 a { color: var(--ink); text-decoration: none; }
+.app-card h3 a:hover { text-decoration: underline; }
+.app-card .meta { font: .74rem/1.45 var(--mono); color: var(--ink-2); margin: 0 0 4px; }
+.app-card details > summary { margin: 8px 0 0; box-shadow: none; border: 1.5px solid var(--ink); }
+.app-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gone { font: 600 .66rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--bad); }
+.small-link { font: .74rem var(--mono); }
+.checks { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.checks legend { font: 600 .68rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 8px; padding: 0; }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* the posting page: keyword check and the description */
+.kw-summary { font-size: 1.05rem; }
+.kw-head { font: 600 .74rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 16px 0 8px; }
+.kws { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.kw { padding: 3px 9px; border-radius: 999px; font-size: .85rem; border: 1.5px solid currentColor; }
+.kw.miss { color: #a2420f; background: rgba(224, 102, 46, .1); }
+.kw.have { color: var(--good); background: rgba(31, 122, 77, .08); }
+.resume-edit > summary { box-shadow: none; border: 1.5px solid var(--ink); }
+.desc { white-space: pre-line; max-height: 70vh; overflow-y: auto; padding: 14px 16px; background: #fff; border: 1px solid var(--border); border-radius: 3px; font-size: .95rem; line-height: 1.55; margin-bottom: 10px; }
+mark { padding: 0 2px; border-radius: 2px; color: inherit; }
+mark.have { background: rgba(31, 122, 77, .18); }
+mark.miss { background: rgba(224, 102, 46, .28); }
+mark.plain { background: var(--highlight); }
+.legend-line mark { font-size: .8rem; }
+@media (max-width: 600px) {
+  .todo li { grid-template-columns: 1fr; }
+  .todo-actions { justify-content: flex-start; }
+}
 
 /* ---- small screens ---- */
 @media (max-width: 720px) {

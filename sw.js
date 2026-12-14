@@ -2,12 +2,12 @@
    Online, every request goes to the network first so the pages always load the newest
    data files. Offline, the last copy that loaded is served from the cache; data files
    answered that way carry an X-Served-From: cache header so the pages can say so. */
-const CACHE = 'jobwatcher-v2';
+const CACHE = 'jobwatcher-v3';
 const FONT_HOSTS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 const SHELL = [
-  './', 'index.html', 'browse.html', 'market.html',
-  'assets/style.css', 'assets/calc.js', 'assets/common.js', 'assets/charts.js',
-  'assets/today.js', 'assets/browse.js', 'assets/market.js',
+  './', 'index.html', 'browse.html', 'search.html', 'posting.html', 'market.html',
+  'assets/style.css', 'assets/calc.js', 'assets/tracker.js', 'assets/common.js', 'assets/charts.js',
+  'assets/today.js', 'assets/browse.js', 'assets/search.js', 'assets/posting.js', 'assets/market.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'data/history.csv', 'data/status.json'
 ];

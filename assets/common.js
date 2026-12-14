@@ -1,11 +1,13 @@
-/* Shared by all three pages: navigation bar, data loading, small helpers, install button,
-   service worker registration. Needs assets/calc.js loaded first. */
+/* Shared by every page: navigation bar, data loading, the tracker store, small helpers,
+   install button, service worker registration. Needs assets/calc.js and assets/tracker.js
+   loaded first. */
 (function () {
   'use strict';
 
   const PAGES = [
     { href: 'index.html', label: 'Today', key: 'today' },
     { href: 'browse.html', label: 'Browse', key: 'browse' },
+    { href: 'search.html', label: 'My search', key: 'search' },
     { href: 'market.html', label: 'Market', key: 'market' }
   ];
 
@@ -97,8 +99,102 @@
   function boot(active, main) {
     renderNav(active);
     const root = document.getElementById('app');
-    loadData().then(function (data) { root.replaceChildren(); banner(root, data); main(root, data); },
-      function (err) { fail(root, err); });
+    loadData().then(function (data) {
+      data.byId = {};
+      data.rows.forEach(function (r) { data.byId[r.posting_id] = r; });
+      data.lastRun = Calc.lastRunDate(data.rows);
+      App.store = Tracker.load();
+      Tracker.migrateShortlist(App.store, null, data.byId);
+      root.replaceChildren(); banner(root, data); main(root, data);
+    }, function (err) { fail(root, err); });
+  }
+
+  // ---- the tracker: everything here is saved only in this browser ----
+  function saveStore() {
+    if (!Tracker.save(App.store)) {
+      console.warn('Could not save to this browser (storage is blocked or full).');
+    }
+  }
+
+  function postingHref(id) { return 'posting.html?id=' + encodeURIComponent(id); }
+
+  /* A star that saves a posting to My search. Once you have applied, the star becomes a
+     chip showing the stage, linking to the posting page (so a click can never delete an
+     application). */
+  function saveButton(row, onChange) {
+    const box = el('span', { class: 'save-box' });
+    function draw() {
+      const app = App.store.apps[row.posting_id];
+      box.replaceChildren();
+      if (app && app.stage !== 'saved') {
+        box.append(el('a', { class: 'stage-chip stage-' + app.stage, href: postingHref(row.posting_id), title: 'Open this application' },
+          Tracker.STAGE_LABEL[app.stage]));
+        return;
+      }
+      const on = !!app;
+      const b = el('button', { class: 'star', type: 'button', 'aria-pressed': String(on),
+        'aria-label': (on ? 'Saved, click to unsave: ' : 'Save to My search: ') + (row.title || ''),
+        title: on ? 'Saved to My search (click to unsave)' : 'Save to My search' }, on ? '★' : '☆');
+      b.addEventListener('click', function () {
+        if (App.store.apps[row.posting_id]) Tracker.remove(App.store, row.posting_id);
+        else Tracker.add(App.store, row);
+        saveStore();
+        draw();
+        if (onChange) onChange();
+      });
+      box.append(b);
+    }
+    draw();
+    return box;
+  }
+
+  function matchBadge(m) {
+    const cls = m.score >= 75 ? 'hi' : m.score >= 50 ? 'mid' : 'lo';
+    return el('span', { class: 'match ' + cls, title: m.reasons.join(' · ') }, m.score + '% match');
+  }
+
+  /* The editable fields of one application. Every change is saved at once.
+     onChange(kind) is called after a save; kind is 'removed' when it was deleted. */
+  function appEditor(app, onChange) {
+    const done = function (kind) { saveStore(); if (onChange) onChange(kind || 'changed'); };
+    const field = function (label, input, wide) { return el('label', { class: wide ? 'wide' : null }, label, input); };
+    const applied = el('input', { type: 'date', value: app.applied || '' });
+    const followUp = el('input', { type: 'date', value: app.followUp || '' });
+    const stage = el('select', null, Tracker.STAGES.map(function (s) {
+      return el('option', { value: s.key, text: s.label, selected: s.key === app.stage });
+    }));
+    stage.addEventListener('change', function () {
+      Tracker.setStage(App.store, app.id, stage.value);
+      applied.value = app.applied || '';
+      followUp.value = app.followUp || '';
+      done();
+    });
+    applied.addEventListener('change', function () { app.applied = applied.value; done(); });
+    followUp.addEventListener('change', function () { app.followUp = followUp.value; done(); });
+    const textInput = function (key, placeholder) {
+      const i = el('input', { type: 'text', value: app[key] || '', placeholder: placeholder });
+      let t;
+      i.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { app[key] = i.value; done('typing'); }, 300); });
+      return i;
+    };
+    const notes = el('textarea', { rows: '3', placeholder: 'Interview dates, who you talked to, what to prepare...' });
+    notes.value = app.notes || '';
+    let nt;
+    notes.addEventListener('input', function () { clearTimeout(nt); nt = setTimeout(function () { app.notes = notes.value; done('typing'); }, 300); });
+    let armed = false;
+    const del = el('button', { class: 'link-btn danger', type: 'button' }, 'Remove from My search');
+    del.addEventListener('click', function () {
+      if (!armed) { armed = true; del.textContent = 'Click again to remove for good'; return; }
+      Tracker.remove(App.store, app.id);
+      done('removed');
+    });
+    del.addEventListener('blur', function () { armed = false; del.textContent = 'Remove from My search'; });
+    return el('div', { class: 'editor' },
+      field('Stage', stage), field('Applied on', applied), field('Follow up on', followUp),
+      field('Contact', textInput('contact', 'Recruiter or referral')),
+      field('Resume version', textInput('resumeVersion', 'e.g. FP&A v3')),
+      field('Notes', notes, true),
+      el('div', { class: 'editor-actions' }, del));
   }
 
   // "Install app" button, shown when the browser offers installation.
@@ -121,5 +217,6 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
-  window.App = { el: el, boot: boot, switcher: switcher, fmtInt: fmtInt, fmtShortDate: fmtShortDate, fmtPct: fmtPct };
+  window.App = { el: el, boot: boot, switcher: switcher, fmtInt: fmtInt, fmtShortDate: fmtShortDate, fmtPct: fmtPct,
+    store: null, saveStore: saveStore, saveButton: saveButton, matchBadge: matchBadge, appEditor: appEditor, postingHref: postingHref };
 })();

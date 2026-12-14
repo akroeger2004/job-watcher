@@ -6,9 +6,11 @@
    the other boards are called in parallel alongside them. A source that failed gets
    one more try at the end of the run.
 2. build data/history.csv from the raw files
-3. write data/status.json
-4. with --issue, open today's GitHub Issue and close the previous one
-The workflow then commits the raw files, the history and the status.
+3. save job descriptions for new in-role postings to data/details/ (time-limited;
+   a failure here never stops the run)
+4. write data/status.json
+5. with --issue, open today's GitHub Issue and close the previous one
+The workflow then commits the raw files, the history, the descriptions and the status.
 """
 import argparse
 import sys
@@ -20,6 +22,7 @@ from pathlib import Path
 
 from . import sources as sources_mod
 from .build import build_history, write_history
+from .details import update_details
 from .issue import publish_issue, render_issue
 from .rawio import remove_raw, write_raw
 from .sources import SOURCES, fetch
@@ -30,10 +33,12 @@ ONE_AT_A_TIME = {"workday"}  # applicant tracking systems whose boards are calle
 
 
 def run(sources=None, fetcher=fetch, data_dir=DATA, now=None, issue=False, workers=6,
-        retry_wait=0, budget=None):
+        retry_wait=0, budget=None, details=False, details_budget=10 * 60, detail_fetch=None):
     """retry_wait: seconds to wait before the second try of failed sources.
     budget: seconds allowed for all fetching (None = no limit), so the run always gets to
-    the build and the commit even on a day when boards are slow or rate-limited."""
+    the build and the commit even on a day when boards are slow or rate-limited.
+    details: also save job descriptions (data/details/) for new in-role postings, within
+    details_budget seconds. detail_fetch replaces the real detail fetcher in tests."""
     sources = SOURCES if sources is None else sources
     now = now or datetime.now(timezone.utc)
     run_time = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -77,6 +82,17 @@ def run(sources=None, fetcher=fetch, data_dir=DATA, now=None, issue=False, worke
 
     rows = build_history(raw_dir)
     write_history(rows, Path(data_dir) / "history.csv")
+    if details:
+        sources_mod.DEADLINE = time.monotonic() + details_budget
+        try:
+            kw = {"fetcher": detail_fetch} if detail_fetch else {}
+            summary = update_details(rows, Path(data_dir) / "details", sources,
+                                     today=now.date(), **kw)
+            print(f"descriptions: {summary}")
+        except Exception as exc:  # descriptions are extra: never block the commit
+            print(f"WARNING: could not update descriptions: {exc!r}", file=sys.stderr)
+        finally:
+            sources_mod.DEADLINE = None
     status = make_status(rows, raw_dir, run_time, results)
     write_status(status, Path(data_dir) / "status.json")
     title, body = render_issue(run_date, rows, status)
@@ -98,7 +114,7 @@ def main(argv=None):
         names = set(args.only.split(","))
         chosen = [s for s in SOURCES if s["name"] in names]
     # 30 minutes of fetching at most (the workflow allows 55), then build, status and issue
-    status = run(sources=chosen, issue=args.issue, retry_wait=60, budget=30 * 60)
+    status = run(sources=chosen, issue=args.issue, retry_wait=60, budget=30 * 60, details=True)
     ok = sum(1 for s in status["sources"] if s["ok"])
     print(f"{ok}/{len(status['sources'])} sources ok; {status['open']} open postings")
     return 0
