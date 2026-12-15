@@ -240,3 +240,46 @@ def test_fetch_oracle_searches_each_term(monkeypatch):
     rows = sources.fetch_oracle({**ORACLE, "terms": ["analyst", "associate"]})
     assert sorted(r["Id"] for r in rows) == ["1", "2"]
     assert any("keyword=associate" in u for u in urls)
+
+
+def test_workday_place_facets_pick_dfw_cities_only():
+    facets = [
+        {"facetParameter": "locationMainGroup", "values": [
+            {"facetParameter": "locations", "descriptor": "Locations", "values": [
+                {"descriptor": "Dallas, TX", "id": "d", "count": 4},
+                {"descriptor": "US-TX-Irving", "id": "i", "count": 2},
+                {"descriptor": "Westlake, TX", "id": "w", "count": 9},
+                {"descriptor": "Westlake, OH", "id": "wo", "count": 1},
+                {"descriptor": "Houston, TX", "id": "h", "count": 3},
+            ]},
+            {"facetParameter": "locationRegionStateProvince", "descriptor": "State", "values": [
+                {"descriptor": "Texas", "id": "tx", "count": 18},
+            ]},
+        ]},
+        {"facetParameter": "City", "descriptor": "City", "values": [
+            {"descriptor": "Frisco, Texas - United States", "id": "f", "count": 2},
+        ]},
+        {"facetParameter": "jobFamilyGroup", "descriptor": "Job Category", "values": [
+            {"descriptor": "Dallas Operations", "id": "x", "count": 1},
+        ]},
+    ]
+    assert sources.workday_place_facets(facets, "DFW") == {"locations": ["d", "i", "w"], "City": ["f"]}
+
+
+def test_workday_fetch_with_places_applies_the_filter_and_skips_boards_without_dfw(monkeypatch):
+    bodies = []
+
+    def fake_http(url, body=None, headers=None, **kw):
+        bodies.append(body)
+        if body["limit"] == 1:
+            return {"total": 500, "facets": [{"facetParameter": "locations", "values": [
+                {"descriptor": "Plano, TX", "id": "p", "count": 1}]}]}
+        return {"total": 1, "jobPostings": [{"externalPath": "/job/Plano-TX/A_R1", "title": "A"}]}
+
+    monkeypatch.setattr(sources, "http_json", fake_http)
+    monkeypatch.setattr(sources, "WORKDAY_PAUSE", 0)
+    rows = sources.fetch_workday({"tenant": "t", "wd": 1, "site": "S", "places": "DFW"})
+    assert len(rows) == 1 and bodies[-1]["appliedFacets"] == {"locations": ["p"]}
+
+    monkeypatch.setattr(sources, "http_json", lambda *a, **k: {"total": 9, "facets": []})
+    assert sources.fetch_workday({"tenant": "t", "wd": 1, "site": "S", "places": "DFW"}) == []

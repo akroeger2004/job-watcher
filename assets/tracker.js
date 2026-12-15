@@ -28,8 +28,37 @@
     remote: true,                 // remote postings score well
     focus: 'fp&a, financial planning, financial analyst, wealth',
     exclude: '',
-    followUpDays: 10              // remind to follow up this many days after applying
+    followUpDays: 10,             // remind to follow up this many days after applying
+    internships: true,            // include internships in matches
+    minInternPay: 25,             // $ per hour an internship should pay
+    minSalary: 0                  // $ per year a full-time job should pay (0 = no minimum)
   };
+
+  // ------------------------------------------------------------ internships and pay
+  // the same test as jobwatcher/role.py is_internship
+  const INTERN = /\bintern\b|\binterns\b|\binternship|\bsummer analyst\b|\bco-?op\b/i;
+  function isInternship(title) { return INTERN.test(title || ''); }
+
+  /* pay: {min, max, unit: 'hour'|'year'} from data/details/pay.json, read from the description */
+  function payHourly(pay) {
+    if (!pay) return null;
+    const mid = (pay.min + pay.max) / 2;
+    return pay.unit === 'hour' ? mid : mid / 2080;
+  }
+  function payYearly(pay) {
+    if (!pay) return null;
+    const mid = (pay.min + pay.max) / 2;
+    return pay.unit === 'year' ? mid : mid * 2080;
+  }
+  function payText(pay) {
+    if (!pay) return '';
+    const money = function (v) {
+      if (pay.unit === 'hour') return '$' + (Math.round(v * 100) / 100).toFixed(v % 1 ? 2 : 0);
+      return '$' + Math.round(v / 1000) + 'k';
+    };
+    const range = pay.min === pay.max ? money(pay.min) : money(pay.min) + '\u2013' + money(pay.max);
+    return range + (pay.unit === 'hour' ? '/hr' : '/yr');
+  }
 
   // ------------------------------------------------------------------ dates (local)
   function today() {
@@ -159,8 +188,11 @@
        focus (10): a your-role title that also names one of your focus terms
        level: an entry-level signal +10 (when not already a your-role title); senior -30
        place (30): a preferred metro 30, remote 20, elsewhere in the US 12, unclear 5
+       pay: an internship paying at least prefs.minInternPay +10, less -25, not listed -5;
+            a full-time job listing pay under prefs.minSalary -20
        fresh (15): first seen in the last 3 days 15, 7 days 10, 14 days 5
-     An exclude term in the title makes the score 0. */
+     An exclude term in the title makes the score 0, and so does an internship when
+     prefs.internships is off. */
   function matchScore(row, prefs, lastRun) {
     prefs = prefs || DEFAULT_PREFS;
     const title = (row.title || '').toLowerCase();
@@ -189,6 +221,20 @@
     else if (prefs.anyUS && Calc.isUS(loc)) { score += 12; reasons.push('In the US'); }
     else if (Calc.isUnclearLocation(loc)) { score += 5; reasons.push('Location not given'); }
     else reasons.push('Outside your areas');
+
+    // internships count only when they pay what you ask; full-time pay is checked when known
+    if (isInternship(row.title)) {
+      if (prefs.internships === false) return { score: 0, reasons: ['Internship (you hide internships)'] };
+      reasons.push('Internship');
+      const hr = payHourly(row.pay), floor = Number(prefs.minInternPay) || 0;
+      if (hr == null) { score -= 5; reasons.push('Pay not listed'); }
+      else if (hr >= floor) { score += 10; reasons.push('Pays ' + payText(row.pay) + (floor ? ', above your $' + floor + '/hr' : '')); }
+      else { score -= 25; reasons.push('Pays ' + payText(row.pay) + ', under your $' + floor + '/hr'); }
+    } else if (row.pay) {
+      const yr = payYearly(row.pay), floor = Number(prefs.minSalary) || 0;
+      if (floor && yr < floor) { score -= 20; reasons.push('Pays ' + payText(row.pay) + ', under your $' + Math.round(floor / 1000) + 'k'); }
+      else reasons.push('Pays ' + payText(row.pay));
+    }
 
     if (row.status === 'open' && lastRun && row.first_seen && !row.first_run) {
       const age = diffDays(row.first_seen, lastRun);
@@ -395,6 +441,7 @@
     newStore: newStore, normalize: normalize, load: load, save: save, add: add, remove: remove, setStage: setStage,
     snapshot: snapshot, migrateShortlist: migrateShortlist, exportJSON: exportJSON, importJSON: importJSON,
     matchScore: matchScore, bestMatches: bestMatches, keywordGap: keywordGap, highlight: highlight,
+    isInternship: isInternship, payText: payText, payHourly: payHourly, payYearly: payYearly,
     stats: stats, todo: todo
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

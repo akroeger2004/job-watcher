@@ -32,6 +32,7 @@ App.boot('today', function (root, data) {
       return el('li', null,
         el('a', { href: App.postingHref(r.posting_id), text: r.title || '(untitled)' }),
         el('span', { class: 'meta', text: r.employer + (r.location ? ' · ' + r.location : '') + ' · first seen ' + r.first_seen }),
+        App.postingTags(r),
         el('span', { class: 'best-foot' }, App.matchBadge(m), App.saveButton(r)));
     })) : el('p', { class: 'notice', text: 'No open posting scores 60 or more right now. Loosen your preferences on My search or check Browse.' })));
 

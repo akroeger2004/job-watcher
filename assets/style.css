@@ -311,6 +311,14 @@ textarea { min-height: 0; resize: vertical; font: 400 .95rem/1.45 var(--body); }
 .reasons { margin: 8px 0 10px; padding-left: 20px; }
 .reasons li { margin: 2px 0; }
 
+/* tags on a posting: internship, and the pay its description states */
+.tags { display: inline-flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 0; vertical-align: middle; }
+.match-row .tags { margin: 0 0 0 6px; }
+.tag { display: inline-block; padding: 1px 7px; border-radius: 2px; font: 600 .66rem/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.tag.intern { background: #e6dcf5; color: #4b2d7f; }
+.tag.pay { background: rgba(31, 122, 77, .12); color: var(--good); text-transform: none; letter-spacing: .02em; }
+.postings li .tags { display: flex; }
+
 /* the star's place on Today's best matches, and the stage chip that replaces it */
 .best-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .pin-section.best > h2 { color: var(--accent); }

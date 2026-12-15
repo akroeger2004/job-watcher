@@ -128,7 +128,7 @@ App.boot('search', function (root, data) {
         drawTodo(); drawDash();
       });
       appsList.append(el('article', { class: 'app-card' },
-        el('div', { class: 'app-top' }, chip, m ? App.matchBadge(m) : null, removed),
+        el('div', { class: 'app-top' }, chip, m ? App.matchBadge(m) : null, row ? App.postingTags(row) : null, removed),
         el('h3', null, titleLink(a)),
         el('p', { class: 'meta', text: [a.employer, a.location, a.applied ? 'applied ' + a.applied : 'saved ' + a.saved].filter(Boolean).join(' · ') }),
         a.url ? el('a', { class: 'small-link', href: a.url, target: '_blank', rel: 'noopener noreferrer', text: 'Employer posting ↗' }) : null,
@@ -160,6 +160,14 @@ App.boot('search', function (root, data) {
       const i = el('input', { type: 'text', value: p[key] || '' });
       let t;
       i.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { p[key] = i.value; saved(); }, 400); });
+      return el('label', null, label, i, el('span', { class: 'hint', text: hint }));
+    };
+    const numPref = function (label, key, min, max, hint) {
+      const i = el('input', { type: 'number', min: String(min), max: String(max), value: String(p[key]) });
+      i.addEventListener('change', function () {
+        const n = Math.max(min, Math.min(max, parseFloat(i.value) || 0));
+        p[key] = n; i.value = n; saved();
+      });
       return el('label', null, label, i, el('span', { class: 'hint', text: hint }));
     };
     const days = el('input', { type: 'number', min: '3', max: '60', value: String(p.followUpDays) });
@@ -202,15 +210,19 @@ App.boot('search', function (root, data) {
 
     settingsBox.replaceChildren(el('section', { class: 'card clipboard' },
       el('h2', { text: 'Preferences' }),
-      el('p', { class: 'muted', text: 'These decide the match score: up to 55 points for the title, 30 for the place, 15 for how new the posting is. A senior title loses 30 points.' }),
+      el('p', { class: 'muted', text: 'These decide the match score: up to 55 points for the title, 30 for the place, 15 for how new the posting is. A senior title loses 30 points. An internship gains 10 when it pays your minimum or more and loses 25 when it pays less.' }),
       el('fieldset', { class: 'checks' }, el('legend', { text: 'Where you want to work' }),
         region('dfw', 'Dallas-Fort Worth'), region('nwa', 'Northwest Arkansas'), region('ar', 'Anywhere in Arkansas'),
         check('Remote', p.remote, function (on) { p.remote = on; }),
         check('Elsewhere in the US (fewer points)', p.anyUS, function (on) { p.anyUS = on; })),
+      el('fieldset', { class: 'checks' }, el('legend', { text: 'Internships and pay' }),
+        check('Include internships', p.internships, function (on) { p.internships = on; })),
       el('div', { class: 'controls' },
         textPref('Focus terms', 'focus', 'Comma-separated. A title with one of these scores higher.'),
         textPref('Exclude terms', 'exclude', 'Comma-separated. A title with one of these scores 0.'),
-        el('label', null, 'Follow up after (days)', days, el('span', { class: 'hint', text: 'Reminder when an application has had no response.' }))),
+        el('label', null, 'Follow up after (days)', days, el('span', { class: 'hint', text: 'Reminder when an application has had no response.' })),
+        numPref('Internship pay at least ($/hour)', 'minInternPay', 0, 200, 'Internships paying less lose 25 points; pay not listed loses 5.'),
+        numPref('Full-time pay at least ($/year)', 'minSalary', 0, 500000, '0 means no minimum. Only used when the posting lists pay.')),
       el('h2', { text: 'Resume text', style: 'margin-top:22px' }),
       el('p', { class: 'muted', text: 'Used on each posting page to list the skills the job asks for that your resume does not mention.' }),
       resume,

@@ -14,13 +14,14 @@ App.boot('browse', function (root, data) {
   data.rows.forEach(function (r) { score[r.posting_id] = Tracker.matchScore(r, prefs, lastRun); });
   const savedIds = function () { return Object.keys(App.store.apps); };
 
-  const state = { role: 'mine', region: 'all', employer: '', location: '', days: '', q: '', sort: 'match', starred: false, limit: 100 };
+  const state = { role: 'mine', region: 'all', employer: '', location: '', days: '', type: '', q: '', sort: 'match', starred: false, limit: 100 };
   const DAY_BANDS = { '': null, '0-1': [0, 1], '2-7': [2, 7], '8-14': [8, 14], '15-30': [15, 30], '31+': [31, Infinity] };
 
   function matches(r, ignoreRegion) {
     if (state.role === 'mine' && !r.in_role) return false;
     if (!ignoreRegion && !Calc.inRegion(r.location, state.region)) return false;
     if (state.employer && r.employer !== state.employer) return false;
+    if (state.type && (state.type === 'intern') !== Tracker.isInternship(r.title)) return false;
     if (state.location && r.location.toLowerCase().indexOf(state.location.toLowerCase()) < 0) return false;
     const band = DAY_BANDS[state.days];
     if (band && (r.days_open < band[0] || r.days_open > band[1])) return false;
@@ -93,7 +94,7 @@ App.boot('browse', function (root, data) {
     return el('div', { class: 'job' },
       el('div', { class: 'title' }, el('a', { href: App.postingHref(r.posting_id), class: 'title-link' }, r.title || '(untitled)'),
         r.in_role ? el('span', { class: 'role-tag', text: 'Your role' }) : null),
-      m ? el('div', { class: 'match-row' }, App.matchBadge(m)) : null,
+      m ? el('div', { class: 'match-row' }, App.matchBadge(m), App.postingTags(r)) : null,
       el('div', { class: 'actions' }, star,
         r.status === 'open' ? el('a', { class: 'apply', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, 'Apply') : el('span', { class: 'muted', text: 'Closed' })),
       el('div', { class: 'meta', text: [r.employer, r.location, 'first seen ' + r.first_seen, days].filter(Boolean).join(' · ') }));
@@ -141,6 +142,7 @@ App.boot('browse', function (root, data) {
           i.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { state.location = i.value.trim(); changed(); }, 150); });
           return i;
         })(), locList),
+        select('Type', [['', 'Full-time and internships'], ['full', 'Full-time only'], ['intern', 'Internships only']], 'type'),
         select('Days open', [['', 'Any'], ['0-1', '0 to 1 day'], ['2-7', '2 to 7 days'], ['8-14', '8 to 14 days'], ['15-30', '15 to 30 days'], ['31+', '31 days or more']], 'days'),
         select('Sort', [['match', 'Best match'], ['new', 'Newest first'], ['old', 'Oldest first']], 'sort'))),
     count, note, results);

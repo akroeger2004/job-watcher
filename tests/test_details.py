@@ -42,9 +42,9 @@ def test_fetches_only_open_in_role_postings_of_supported_boards(tmp_path):
 
     summary = update_details(rows, tmp_path, [WD, OR, JB], fetcher=fetcher, today=TODAY, pause=0)
     assert sorted(seen) == ["orc:9", "wd:1"]
-    assert summary == {"fetched": 2, "failed": 0, "kept": 2, "pruned": 0}
+    assert summary == {"fetched": 2, "failed": 0, "kept": 2, "pruned": 0, "with_pay": 0}
     assert load_details(tmp_path, "wd") == {"1": {"title": "Financial Analyst", "fetched": "2026-12-14",
-                                                  "text": "Description of 1"}}
+                                                  "text": "Description of 1", "pay": None}}
     assert not (tmp_path / "jib.json").exists()
 
 
@@ -122,3 +122,24 @@ def test_pipeline_saves_descriptions_and_survives_a_broken_detail_step(tmp_path)
 def test_pipeline_without_details_writes_none(tmp_path):
     pipeline.run([JB], fake_fetcher({"jib": ["a"]}), tmp_path, now=at("2026-12-14"))
     assert not (tmp_path / "details").exists()
+
+
+def test_parse_pay_formats():
+    from jobwatcher.details import parse_pay
+    assert parse_pay("The listed pay is $34.62 per hour for Irving") == {"min": 34.62, "max": 34.62, "unit": "hour"}
+    assert parse_pay("Base Pay/Salary\nPlano,TX $85,000.00 - $120,000.00") == {"min": 85000.0, "max": 120000.0, "unit": "year"}
+    assert parse_pay("Salary range: $77k-$121k") == {"min": 77000.0, "max": 121000.0, "unit": "year"}
+    assert parse_pay("Intern pay $28.00 – $38.00/hr") == {"min": 28.0, "max": 38.0, "unit": "hour"}
+    # amounts that are not pay
+    assert parse_pay("We manage $5 billion in assets. Bonus up to $2,500. A $25 gift card.") is None
+    # a pay range beats an earlier stray amount
+    assert parse_pay("Over $400,000 raised for charity. Compensation: $60,000 - $70,000") == {"min": 60000.0, "max": 70000.0, "unit": "year"}
+
+
+def test_pay_index_lists_every_known_range(tmp_path):
+    texts = {"1": "Pay range $30 - $40 per hour", "2": "No pay stated"}
+    update_details([row("wd", "1"), row("wd", "2")], tmp_path, [WD], fetcher=lambda s, r: texts[r["source_id"]],
+                   today=TODAY, pause=0)
+    index = json.loads((tmp_path / "pay.json").read_text(encoding="utf-8"))
+    assert index == {"wd:1": {"min": 30.0, "max": 40.0, "unit": "hour"}}
+    assert load_details(tmp_path, "wd")["2"]["pay"] is None

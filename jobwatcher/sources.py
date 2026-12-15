@@ -57,6 +57,51 @@ SOURCES = [
      "params": {"tenant": "marcusmillichap", "wd": 108, "site": "MarcusMillichap"}},
     {"name": "fortress", "employer": "Fortress Investment Group", "ats": "workday",
      "params": {"tenant": "fortress", "wd": 503, "site": "Careers"}},
+    # --- Workday, added 2026-12-14 for Dallas-Fort Worth. National boards are read only for
+    #     their DFW offices ("places": the board's own location filter); DFW-based or small
+    #     boards are read in full. ---
+    {"name": "bankofamerica", "employer": "Bank of America", "ats": "workday",
+     "params": {"tenant": "ghr", "wd": 1, "site": "Lateral-US", "places": "DFW"}},
+    {"name": "citi", "employer": "Citi", "ats": "workday",
+     "params": {"tenant": "citi", "wd": 5, "site": "2", "places": "DFW"}},
+    {"name": "wellsfargo", "employer": "Wells Fargo", "ats": "workday",
+     "params": {"tenant": "wf", "wd": 1, "site": "WellsFargoJobs", "places": "DFW"}},
+    {"name": "fidelity", "employer": "Fidelity Investments", "ats": "workday",
+     "params": {"tenant": "fmr", "wd": 1, "site": "FidelityCareers", "places": "DFW"}},
+    {"name": "morganstanley", "employer": "Morgan Stanley", "ats": "workday",
+     "params": {"tenant": "ms", "wd": 5, "site": "External", "places": "DFW"}},
+    {"name": "truist", "employer": "Truist", "ats": "workday",
+     "params": {"tenant": "truist", "wd": 1, "site": "Careers", "places": "DFW"}},
+    {"name": "raymondjames", "employer": "Raymond James", "ats": "workday",
+     "params": {"tenant": "raymondjames", "wd": 1, "site": "RaymondJamesCareers", "places": "DFW"}},
+    {"name": "ameriprise", "employer": "Ameriprise Financial", "ats": "workday",
+     "params": {"tenant": "ameriprise", "wd": 5, "site": "Ameriprise", "places": "DFW"}},
+    {"name": "att", "employer": "AT&T", "ats": "workday",
+     "params": {"tenant": "att", "wd": 1, "site": "ATTGeneral", "places": "DFW"}},
+    {"name": "attcollege", "employer": "AT&T", "ats": "workday",
+     "params": {"tenant": "att", "wd": 1, "site": "attcollege"}},
+    {"name": "mckesson", "employer": "McKesson", "ats": "workday",
+     "params": {"tenant": "mckesson", "wd": 3, "site": "External_Careers", "places": "DFW"}},
+    {"name": "kimberlyclark", "employer": "Kimberly-Clark", "ats": "workday",
+     "params": {"tenant": "kimberlyclark", "wd": 1, "site": "GLOBAL", "places": "DFW"}},
+    {"name": "nissan", "employer": "Nissan (NMAC)", "ats": "workday",
+     "params": {"tenant": "alliance", "wd": 3, "site": "nissanjobs", "places": "DFW"}},
+    {"name": "stryker", "employer": "Stryker", "ats": "workday",
+     "params": {"tenant": "stryker", "wd": 1, "site": "StrykerCareers", "places": "DFW"}},
+    {"name": "protiviti", "employer": "Protiviti", "ats": "workday",
+     "params": {"tenant": "roberthalf", "wd": 1, "site": "ProtivitiNA", "places": "DFW"}},
+    {"name": "toyota", "employer": "Toyota North America", "ats": "workday",
+     "params": {"tenant": "toyota", "wd": 503, "site": "TMNA"}},
+    {"name": "southwest", "employer": "Southwest Airlines", "ats": "workday",
+     "params": {"tenant": "swa", "wd": 1, "site": "external"}},
+    {"name": "vizient", "employer": "Vizient", "ats": "workday",
+     "params": {"tenant": "vizient", "wd": 1, "site": "Vizient_Careers"}},
+    {"name": "revantage", "employer": "Revantage (Blackstone)", "ats": "workday",
+     "params": {"tenant": "revantage", "wd": 1, "site": "Revantage", "places": "DFW"}},
+    {"name": "houlihanlokey", "employer": "Houlihan Lokey", "ats": "workday",
+     "params": {"tenant": "hl", "wd": 1, "site": "Campus"}},
+    {"name": "originbank", "employer": "Origin Bank", "ats": "workday",
+     "params": {"tenant": "originbank", "wd": 1, "site": "careers"}},
     # --- Oracle HCM (JPMorgan has more than 5,000 postings, so it is searched by term) ---
     {"name": "gmfinancial", "employer": "GM Financial", "ats": "oracle",
      "params": {"host": "fa-exvu-saasfaprod1.fa.ocs.oraclecloud.com", "site": "CX_1"}},
@@ -140,19 +185,62 @@ def http_json(url, body=None, headers=None, retries=5, timeout=60):
 # so its pages are requested with a short pause and the headers a browser sends.
 WORKDAY_PAUSE = 0.5
 
+# Named place filters for national boards. A board's location filter values (its own
+# office names, such as "Dallas, TX" or "US-TX-Irving") are matched against the pattern.
+# Ambiguous names need Texas beside them (Westlake OH, Arlington VA, Allen Park MI).
+PLACES = {
+    "DFW": r"\b(dallas|fort worth|ft\.? worth|irving|las colinas|plano|frisco|addison|richardson"
+           r"|southlake|lewisville|carrollton|mckinney|grapevine|coppell|flower mound|denton|garland"
+           r"|euless|keller|trophy club|the colony|farmers branch|dfw)\b"
+           r"|\b(westlake|arlington|allen|bedford|roanoke)\b\W{0,3}(tx|texas)\b"
+           r"|\b(tx|texas)\W{1,3}(westlake|arlington|allen|bedford|roanoke)\b",
+}
+
+
+def workday_place_facets(facets, pattern):
+    """The location filter values whose names match pattern, as Workday's appliedFacets
+    ({parameter: [ids]}). Only city-level location filters are used: a state filter such as
+    "Texas" would also bring in Houston and Austin."""
+    rx = re.compile(PLACES.get(pattern, pattern), re.I)
+    chosen = {}
+
+    def city_level(param):
+        p = (param or "").lower()
+        return (("location" in p or "city" in p)
+                and not any(w in p for w in ("region", "state", "country", "group", "main")))
+
+    def visit(items, param):
+        for f in items or []:
+            here = f.get("facetParameter") or param
+            if f.get("values") is not None and "id" not in f:
+                visit(f["values"], here)       # a facet, or a group of facets
+            elif city_level(param) and rx.search(f.get("descriptor") or ""):
+                chosen.setdefault(param, []).append(f["id"])
+
+    visit(facets, None)
+    return chosen
+
 
 def fetch_workday(params):
     t, n, site = params["tenant"], params["wd"], params["site"]
     host = f"https://{t}.wd{n}.myworkdayjobs.com"
     url = f"{host}/wday/cxs/{t}/{site}/jobs"
     headers = {"Origin": host, "Referer": f"{host}/en-US/{site}", "Accept-Language": "en-US"}
+    facets = {}
+    if params.get("places"):
+        first = http_json(url, {"appliedFacets": {}, "limit": 1, "offset": 0, "searchText": ""},
+                          headers=headers)
+        facets = workday_place_facets(first.get("facets") or [], params["places"])
+        if not facets:
+            return []  # the board has no office in those places today
+        time.sleep(WORKDAY_PAUSE)
     out, seen = [], set()
     for term in params.get("terms") or [""]:
         offset, total = 0, None
         while total is None or offset < total:
             if offset:
                 time.sleep(WORKDAY_PAUSE)
-            page = http_json(url, {"appliedFacets": {}, "limit": 20, "offset": offset,
+            page = http_json(url, {"appliedFacets": facets, "limit": 20, "offset": offset,
                                    "searchText": term}, headers=headers)
             if total is None:  # Workday only reports the total on the first page
                 total = page.get("total", 0)

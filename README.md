@@ -6,7 +6,7 @@
 A tool that watches the job market for **entry-level FP&A and wealth management roles** (the
 kind a new graduate applies to), with extra attention to **Dallas-Fort Worth** and
 **Northwest Arkansas** as well as national employers. Every day, on its own, it pulls the open
-postings at 19 employers, compares them with the day before, records what is new and what is
+postings at 39 employers (40 job boards), compares them with the day before, records what is new and what is
 gone, and publishes the result to a website.
 
 Live site: <https://akroeger2004.github.io/job-watcher/>
@@ -44,6 +44,11 @@ The site is also a private tracker for the search itself. Everything you enter (
 notes, preferences, resume text) is saved only in your browser's local storage. It is never
 committed or sent anywhere, because this repository and the site are public.
 
+- **Pay.** The description step reads the pay range a description states (hourly or yearly) and
+  writes every known range to `data/details/pay.json`. Postings show it as a tag.
+- **Internships.** Internships carry a tag and are ranked by pay: one that pays at least your
+  minimum (default $25 an hour) gains 10 points, one that pays less loses 25, and one with no pay
+  listed loses 5. Browse can show full-time jobs only or internships only.
 - **Best matches.** Every posting gets a match score from 0 to 100: up to 55 points for the title
   (an in-role title, plus your focus terms), 30 for the place (DFW and Northwest Arkansas by
   default, then remote, then elsewhere in the US), and 15 for how new it is; a senior title loses
@@ -81,7 +86,7 @@ Rules used for each day with raw files, in date order, for each source that has 
 - Rows are sorted by `posting_id`. `first_run` is true for postings listed in the first raw file
   of their source.
 
-## Sources (19 employers, 4 applicant tracking systems)
+## Sources (39 employers, 40 job boards, 4 applicant tracking systems)
 
 All of them return JSON to a request made with no login. No HTML is read.
 
@@ -106,6 +111,26 @@ All of them return JSON to a request made with no login. No HTML is read.
 | Stephens Inc. | UKG UltiPro | Little Rock |
 | Welltower | UKG UltiPro | National |
 | First Citizens Bank | Jibe | National |
+| Bank of America | Workday | DFW offices only |
+| Citi | Workday | DFW offices only |
+| Wells Fargo | Workday | DFW offices only |
+| Fidelity Investments | Workday | DFW offices only (Westlake) |
+| Morgan Stanley | Workday | DFW offices only |
+| Truist | Workday | DFW offices only |
+| Raymond James | Workday | DFW offices only |
+| Ameriprise Financial | Workday | DFW offices only |
+| AT&T | Workday (two boards: general and college) | DFW offices only / college board in full |
+| McKesson | Workday | DFW offices only (Irving) |
+| Kimberly-Clark | Workday | DFW offices only (Irving) |
+| Nissan (NMAC) | Workday | DFW offices only (Irving) |
+| Stryker | Workday | DFW offices only (Flower Mound) |
+| Protiviti | Workday | DFW offices only |
+| Revantage (Blackstone) | Workday | DFW offices only |
+| Toyota North America | Workday | Plano HQ; board read in full |
+| Southwest Airlines | Workday | Dallas HQ; board read in full |
+| Vizient | Workday | Irving HQ; board read in full |
+| Houlihan Lokey | Workday (campus board) | National campus programs, read in full |
+| Origin Bank | Workday | Dallas and Frisco; board read in full |
 
 **Search terms.** JPMorgan Chase's board returns more than 5,000 postings (7,010 when this was
 checked), so it is requested with search terms instead of in full: **`analyst`** and
@@ -113,8 +138,17 @@ checked), so it is requested with search terms instead of in full: **`analyst`**
 is read in full. Large text fields (job descriptions) are dropped from the raw files to keep the
 repository small.
 
+**DFW offices only.** The national boards added for Dallas-Fort Worth (marked above) are read
+through the board's own location filter: on each run the pipeline asks the board for its list of
+office locations, keeps the city-level ones whose names match the DFW place list in
+`jobwatcher/sources.py` (`PLACES["DFW"]`: Dallas, Fort Worth, Irving, Plano, Westlake TX, Frisco
+and the other DFW cities), and requests only postings at those offices. A posting listed in DFW
+and elsewhere is included.
+
 Employers that were tried and left out because their board has no login-free JSON feed: Walmart
-(its Workday endpoint rejects requests), Lockheed Martin (HTML only) and Hilltop (empty feed).
+(its Workday endpoint rejects requests), Lockheed Martin (HTML only), Hilltop (empty feed),
+and, for DFW, Charles Schwab, Goldman Sachs, PwC and Comerica (their career sites have no
+login-free JSON feed that could be found).
 
 ## US-based jobs
 
@@ -142,18 +176,28 @@ the data, not when the data is saved:
 
 ## The title rule
 
-`in_role` marks a posting as in my role. The rule lives in `jobwatcher/role.py` and is tested in
-`tests/test_role.py`. A title is in the role when **all** of these hold:
+`in_role` marks a posting as in my role: entry-level finance, or a finance internship. The rule
+lives in `jobwatcher/role.py` and is tested in `tests/test_role.py`. A full-time title is in the
+role when **all** of these hold:
 
 1. It names a role keyword: FP&A, financial planning and analysis, financial/finance analyst or
    associate, business finance, corporate or strategic finance, financial reporting, treasury
    analyst, investment analyst or associate, portfolio analyst, wealth, financial advisor or
-   planner, private client, private bank, client associate, STARs analyst, and similar.
+   planner, private client, private bank, client associate, STARs analyst, investment, corporate
+   or commercial banking, capital markets, credit analyst, valuation, corporate development, M&A,
+   equity research, private equity, asset management, sales and trading, finance leadership or
+   rotational programs, and similar.
 2. It carries a junior signal: analyst, associate, trainee, rotational, graduate, early career,
    entry level, junior, a development or leadership program, or level I / II.
 3. It carries **no** senior signal (senior, Sr., principal, director, VP/AVP/SVP, managing, head,
-   lead, chief, staff, executive, manager, partner, level III or higher) and is not an engineering
-   or internship title (software, engineer, developer, intern, co-op, recruiter, compliance, ...).
+   lead, chief, staff, executive, manager, partner, level III or higher) and is not an engineering,
+   MBA, PhD or JD title (software, engineer, developer, MBA, recruiter, compliance, ...).
+
+An **internship** title (intern, internship, summer analyst, co-op) is in the role when it has a
+finance word (finance, treasury, investment, wealth, banking, capital markets, credit, valuation,
+FP&A, M&A, equity, portfolio, asset management, corporate development), or is a summer analyst
+program, and has no senior signal and no excluded word. Internships are ranked by the pay their
+description states (see "Using it for a job search").
 
 Every posting the employer's board returns is kept in the history; the rule only sets `in_role`.
 
@@ -161,7 +205,7 @@ Every posting the employer's board returns is kept in the history; the rule only
 
 | File | What it does |
 |---|---|
-| `jobwatcher/sources.py` | The 19 sources, how to call each applicant tracking system, and the conversion of each to the common columns |
+| `jobwatcher/sources.py` | The 40 sources, how to call each applicant tracking system, and the conversion of each to the common columns |
 | `jobwatcher/role.py` | The title rule |
 | `jobwatcher/rawio.py` | Writes, reads and removes the compressed raw files |
 | `jobwatcher/build.py` | Builds `data/history.csv` from the raw files (`python -m jobwatcher.build`) |

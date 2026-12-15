@@ -24,6 +24,7 @@ App.boot('posting', function (root, data) {
   root.append(el('header', { class: 'page-head posting-head' },
     el('h1', { text: r.title || '(untitled)' }),
     el('p', { class: 'muted', text: [r.employer, r.location, statusText].filter(Boolean).join(' · ') }),
+    App.postingTags(r),
     el('div', { class: 'posting-actions' },
       r.url ? el('a', { class: 'btn primary', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, r.status === 'open' ? 'Apply on the employer site' : 'Open the original posting') : null,
       App.saveButton(r, function () { drawApp(); }))));

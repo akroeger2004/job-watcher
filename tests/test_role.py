@@ -1,6 +1,6 @@
 import pytest
 
-from jobwatcher.role import in_role
+from jobwatcher.role import in_role, is_internship
 
 
 @pytest.mark.parametrize(
@@ -18,9 +18,23 @@ from jobwatcher.role import in_role
         "Investment Analyst/Associate, Secondaries",
         "Finance Analyst Level 2",
         "Financial Analyst II",
+        "2027 Investment Banking Analyst Program",
+        "Corporate Banking Associate",
+        "Capital Markets Analyst",
+        "Credit Analyst I",
+        "Valuation Analyst",
+        "Corporate Development Analyst",
+        "Equity Research Associate",
+        "Finance Leadership Development Program - Analyst",
+        "Intern - Corporate Treasury",
+        "2027 Finance Summer Internship - Early Careers",
+        "2027 Summer Analyst (Internship)",
+        "Summer 2027 Undergraduate Internship - Finance",
+        "Credit Risk Analytics Intern - Summer 2027 - Irving, TX",
+        "Valuations Intern, Summer 2027 - Dallas",
     ],
 )
-def test_entry_level_fpa_and_wealth_titles_match(title):
+def test_entry_level_finance_titles_and_finance_internships_match(title):
     assert in_role(title)
 
 
@@ -40,8 +54,13 @@ def test_entry_level_fpa_and_wealth_titles_match(title):
         "Finance Analyst Senior - Level 3",
         "Staff Financial Analyst Level 4",
         "Investment Analyst MBA Intern, Robinhood Ventures (Summer 2027)",
-        "Intern - Corporate Treasury",
         "Software Engineer, Wealth Platform",
+        "Finance Leadership Development Program - Internship (MBA)",
+        "Summer 2027 Intern, Government Grants",
+        "Technology Intern",
+        "Software Engineering Intern - Investment Platform",
+        "Senior Capital Markets Analyst",
+        "Investment Banking Vice President",
         "Wealth Management Director",
         "Wealth Advisor",
         "Claims Quality Improvement Analyst",
@@ -50,7 +69,7 @@ def test_entry_level_fpa_and_wealth_titles_match(title):
         None,
     ],
 )
-def test_senior_unrelated_and_internship_titles_do_not_match(title):
+def test_senior_unrelated_mba_and_non_finance_internship_titles_do_not_match(title):
     assert not in_role(title)
 
 
@@ -62,3 +81,11 @@ def test_rule_is_case_insensitive():
 def test_sr_with_period_is_senior():
     # the abbreviation followed by a period and a space must still be caught
     assert not in_role("Sr. Associate, Financial Analyst")
+
+
+@pytest.mark.parametrize("title,expected", [
+    ("Finance Intern", True), ("2027 Summer Analyst", True), ("Accounting Co-op", True),
+    ("Internal Audit Analyst", False), ("International Wealth Associate", False), ("", False), (None, False),
+])
+def test_is_internship(title, expected):
+    assert is_internship(title) is expected

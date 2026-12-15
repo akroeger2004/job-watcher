@@ -18,7 +18,7 @@ def run_js(body):
               "const out = (function () {\n" + body + "\n})();\n"
               "console.log(JSON.stringify(out));")
     res = subprocess.run(NODE + ["-e", script, str(ROOT / "assets" / "tracker.js")],
-                         capture_output=True, text=True, timeout=60)
+                         capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert res.returncode == 0, res.stderr
     return json.loads(res.stdout)
 
@@ -153,3 +153,26 @@ def test_todo_list():
     """)
     assert out["first"] == [["set", "followup"], ["late", "followup"], ["gone", "removed"], ["old", "stale"]]
     assert out["after"] == ["set", "gone", "old"]
+
+
+def test_internships_are_ranked_by_pay():
+    out = run_js(ROW + """
+      const P = Object.assign({}, T.DEFAULT_PREFS, { minInternPay: 25 }), last = '2026-12-14';
+      const intern = function (pay) { return row({ title: '2027 Finance Summer Internship', first_seen: '2026-11-01', pay: pay }); };
+      return {
+        good: T.matchScore(intern({ min: 34.62, max: 34.62, unit: 'hour' }), P, last),
+        low: T.matchScore(intern({ min: 18, max: 20, unit: 'hour' }), P, last),
+        unknown: T.matchScore(intern(null), P, last),
+        hidden: T.matchScore(intern(null), Object.assign({}, P, { internships: false }), last),
+        salaryLow: T.matchScore(row({ first_seen: '2026-11-01', pay: { min: 50000, max: 55000, unit: 'year' } }), Object.assign({}, P, { minSalary: 60000 }), last),
+        texts: [T.payText({ min: 34.62, max: 34.62, unit: 'hour' }), T.payText({ min: 28, max: 38, unit: 'hour' }), T.payText({ min: 85000, max: 120000, unit: 'year' })],
+        isIntern: [T.isInternship('Summer Analyst'), T.isInternship('Internal Audit Analyst')]
+      };
+    """)
+    assert out["good"]["score"] - out["unknown"]["score"] == 15
+    assert out["unknown"]["score"] - out["low"]["score"] == 20
+    assert "Internship" in out["good"]["reasons"] and "Pay not listed" in out["unknown"]["reasons"]
+    assert out["hidden"] == {"score": 0, "reasons": ["Internship (you hide internships)"]}
+    assert any("under your $60k" in r for r in out["salaryLow"]["reasons"])
+    assert out["texts"] == ["$34.62/hr", "$28–$38/hr", "$85k–$120k/yr"]
+    assert out["isIntern"] == [True, False]

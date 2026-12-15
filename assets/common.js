@@ -79,8 +79,12 @@
   /* Loads both data files. When the network is down the service worker answers from
      its cache and marks the response, so the pages can say they show older data. */
   function loadData() {
-    return Promise.all([fetchText('data/history.csv'), fetchText('data/status.json')]).then(function (r) {
-      return { rows: Calc.parseHistory(r[0].text), status: JSON.parse(r[1].text), offline: r[0].offline || r[1].offline };
+    // pay ranges read from job descriptions; optional, so a missing file never blocks a page
+    const pay = fetchText('data/details/pay.json').then(function (r) { return JSON.parse(r.text); }, function () { return {}; });
+    return Promise.all([fetchText('data/history.csv'), fetchText('data/status.json'), pay]).then(function (r) {
+      const rows = Calc.parseHistory(r[0].text);
+      rows.forEach(function (row) { row.pay = r[2][row.posting_id] || null; });
+      return { rows: rows, status: JSON.parse(r[1].text), offline: r[0].offline || r[1].offline };
     });
   }
 
@@ -146,6 +150,14 @@
     }
     draw();
     return box;
+  }
+
+  /* Small tags for a posting: Internship, and the pay its description states. */
+  function postingTags(row) {
+    const tags = [];
+    if (Tracker.isInternship(row.title)) tags.push(el('span', { class: 'tag intern', text: 'Internship' }));
+    if (row.pay) tags.push(el('span', { class: 'tag pay', title: 'From the job description', text: Tracker.payText(row.pay) }));
+    return tags.length ? el('span', { class: 'tags' }, tags) : null;
   }
 
   function matchBadge(m) {
@@ -218,5 +230,6 @@
   }
 
   window.App = { el: el, boot: boot, switcher: switcher, fmtInt: fmtInt, fmtShortDate: fmtShortDate, fmtPct: fmtPct,
-    store: null, saveStore: saveStore, saveButton: saveButton, matchBadge: matchBadge, appEditor: appEditor, postingHref: postingHref };
+    store: null, saveStore: saveStore, saveButton: saveButton, matchBadge: matchBadge, appEditor: appEditor, postingHref: postingHref,
+    postingTags: postingTags };
 })();
