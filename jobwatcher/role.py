@@ -59,7 +59,16 @@ INTERN = re.compile(r"\bintern\b|\binterns\b|\binternship|\bsummer analyst\b|\bc
 INTERN_FIELD = re.compile(
     r"financ|treasury|invest|wealth|bank|capital markets|credit|valuation|fp\s*&\s*a"
     r"|\bm\s*&\s*a\b|equity|portfolio|asset management|corporate development|\bstars\b"
-    r"|summer analyst",  # what banks call their finance internships
+    r"|summer analyst"  # what banks call their finance internships
+    r"|lending|\bloans?\b|underwrit",
+    re.I,
+)
+
+# internships in other fields, even at a bank ("Technology Summer Analyst", "HR Intern")
+INTERN_NOT = re.compile(
+    r"technology|\btech\b|cyber|security|application development|\bdata\b|\bai\b|analytics engineer"
+    r"|human resources|internal audit|\blegal\b|marketing|investment sales|operations intern"
+    r"|six sigma|procure",
     re.I,
 )
 
@@ -74,5 +83,5 @@ def in_role(title: str) -> bool:
     if not t or SENIOR.search(t) or EXCLUDE.search(t):
         return False
     if INTERN.search(t):
-        return bool(INTERN_FIELD.search(t))
+        return bool(INTERN_FIELD.search(t)) and not INTERN_NOT.search(t)
     return bool(ROLE.search(t) and JUNIOR.search(t))

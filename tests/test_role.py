@@ -32,6 +32,9 @@ from jobwatcher.role import in_role, is_internship
         "Summer 2027 Undergraduate Internship - Finance",
         "Credit Risk Analytics Intern - Summer 2027 - Irving, TX",
         "Valuations Intern, Summer 2027 - Dallas",
+        "Commercial Lending Intern",
+        "Credit Risk Analytics Intern - Summer 2027 - Irving, TX",
+        "2027 Corporate Analyst Development Program - Summer Analyst",
     ],
 )
 def test_entry_level_finance_titles_and_finance_internships_match(title):
@@ -58,6 +61,11 @@ def test_entry_level_finance_titles_and_finance_internships_match(title):
         "Finance Leadership Development Program - Internship (MBA)",
         "Summer 2027 Intern, Government Grants",
         "Technology Intern",
+        "Technology, Application Development, Summer Analyst, Irving - USA, 2027",
+        "Functions - Internal Audit, Summer Analyst, Dallas - USA, 2027",
+        "2027 Human Resources Analyst Development Program - Summer Analyst",
+        "Dallas Commercial Real Estate Investment Sales Intern",
+        "Cybersecurity Intern",
         "Software Engineering Intern - Investment Platform",
         "Senior Capital Markets Analyst",
         "Investment Banking Vice President",

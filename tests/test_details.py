@@ -42,7 +42,7 @@ def test_fetches_only_open_in_role_postings_of_supported_boards(tmp_path):
 
     summary = update_details(rows, tmp_path, [WD, OR, JB], fetcher=fetcher, today=TODAY, pause=0)
     assert sorted(seen) == ["orc:9", "wd:1"]
-    assert summary == {"fetched": 2, "failed": 0, "kept": 2, "pruned": 0, "with_pay": 0}
+    assert summary == {"fetched": 2, "failed": 0, "kept": 2, "pruned": 0, "with_pay": 0, "rate_limited": []}
     assert load_details(tmp_path, "wd") == {"1": {"title": "Financial Analyst", "fetched": "2026-12-14",
                                                   "text": "Description of 1", "pay": None}}
     assert not (tmp_path / "jib.json").exists()
@@ -79,6 +79,22 @@ def test_one_failure_does_not_stop_the_rest_and_time_out_stops_cleanly(tmp_path)
     summary = update_details(rows, tmp_path, [WD], fetcher=fetcher, today=TODAY, pause=0)
     assert summary["failed"] == 1 and summary["fetched"] == 1
     assert sorted(load_details(tmp_path, "wd")) == ["2"]
+
+
+def test_a_rate_limited_board_is_skipped_for_the_rest_of_the_run(tmp_path):
+    import urllib.error
+    calls = []
+
+    def fetcher(src, r):
+        calls.append(r["posting_id"])
+        if src["name"] == "wd":
+            raise urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
+        return "text"
+
+    rows = [row("wd", "1"), row("wd", "2"), row("wd", "3"), row("orc", "9")]
+    summary = update_details(rows, tmp_path, [WD, OR], fetcher=fetcher, today=TODAY, pause=0)
+    assert calls == ["orc:9", "wd:1"]       # wd:2 and wd:3 are not tried after the 429
+    assert summary["rate_limited"] == ["wd"] and summary["fetched"] == 1 and summary["failed"] == 1
 
 
 def test_limit_caps_fetches_per_run(tmp_path):

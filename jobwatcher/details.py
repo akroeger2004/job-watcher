@@ -20,6 +20,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -29,6 +30,8 @@ KEEP_DAYS = 60          # keep a removed posting's description this long (it may
 MAX_CHARS = 12000       # cap per description; longer ones are cut at a paragraph
 LIMIT = 300             # at most this many fetches per run
 SUPPORTED = {"workday", "oracle"}
+PAUSE = 1.0            # seconds between Workday detail requests
+RETRIES = 2            # a detail is not worth long waits: it is tried again tomorrow
 
 
 # ------------------------------------------------------------------ html -> text
@@ -108,7 +111,7 @@ def workday_detail(params, row):
     path = row["url"].split(marker, 1)[1]
     data = sources_mod.http_json(f"{host}/wday/cxs/{t}/{site}{path}",
                                  headers={"Origin": host, "Referer": f"{host}/en-US/{site}",
-                                          "Accept-Language": "en-US"})
+                                          "Accept-Language": "en-US"}, retries=RETRIES)
     return html_to_text((data.get("jobPostingInfo") or {}).get("jobDescription") or "")
 
 
@@ -116,7 +119,7 @@ def oracle_detail(params, row):
     host, site = params["host"], params["site"]
     url = (f"https://{host}/hcmRestApi/resources/latest/recruitingCEJobRequisitionDetails"
            f"?expand=all&onlyData=true&finder=ById;Id=%22{row['source_id']}%22,siteNumber={site}")
-    items = sources_mod.http_json(url).get("items") or []
+    items = sources_mod.http_json(url, retries=RETRIES).get("items") or []
     if not items:
         return ""
     item = items[0]
@@ -164,10 +167,14 @@ def save_details(details_dir, source, postings):
 
 
 def update_details(rows, details_dir, sources, fetcher=fetch_detail, today=None,
-                   limit=LIMIT, pause=0.5):
+                   limit=LIMIT, pause=PAUSE):
     """Fetch missing descriptions for open in-role postings and prune old ones.
     rows: history rows (dicts with string fields, as build_history returns them).
-    Returns {'fetched': n, 'failed': n, 'kept': n, 'pruned': n}."""
+    A board that answers 429 (too many requests) is skipped for the rest of the run, so
+    a rate-limited day costs seconds, not the whole time budget; its postings are tried
+    again on the next run.
+    Returns {'fetched': n, 'failed': n, 'kept': n, 'pruned': n, 'with_pay': n,
+    'rate_limited': [source names]}."""
     today = today or date.today()
     cutoff = (today - timedelta(days=KEEP_DAYS)).isoformat()
     by_source = {s["name"]: s for s in sources}
@@ -175,7 +182,7 @@ def update_details(rows, details_dir, sources, fetcher=fetch_detail, today=None,
     for r in rows:
         rows_by_source.setdefault(r["source"], []).append(r)
 
-    summary = {"fetched": 0, "failed": 0, "kept": 0, "pruned": 0}
+    summary = {"fetched": 0, "failed": 0, "kept": 0, "pruned": 0, "rate_limited": []}
     pay_index = {}
     out_of_time = False
     for name in sorted(by_source):
@@ -201,6 +208,13 @@ def update_details(rows, details_dir, sources, fetcher=fetch_detail, today=None,
             except TimeoutError:
                 out_of_time = True
                 break
+            except urllib.error.HTTPError as exc:
+                summary["failed"] += 1
+                if exc.code == 429:
+                    summary["rate_limited"].append(name)
+                    break  # this board is rate-limiting us: try it again next run
+                print(f"detail failed {r['posting_id']}: {exc!r}", file=sys.stderr)
+                continue
             except Exception as exc:  # one posting failing must not stop the rest
                 print(f"detail failed {r['posting_id']}: {exc!r}", file=sys.stderr)
                 summary["failed"] += 1
