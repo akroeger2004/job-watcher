@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-15T08:44:07Z",
+  "run_time": "2026-12-15T13:18:20Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 31,
   "open": 11828,
-  "new_today": 317,
-  "removed_today": 382,
+  "new_today": 349,
+  "removed_today": 415,
   "sources": [
     {
       "name": "ameriprise",
@@ -14,7 +14,7 @@
     {
       "name": "att",
       "ok": true,
-      "count": 62
+      "count": 57
     },
     {
       "name": "attcollege",
@@ -29,22 +29,22 @@
     {
       "name": "blackrock",
       "ok": true,
-      "count": 251
+      "count": 252
     },
     {
       "name": "broadridge",
       "ok": true,
-      "count": 301
+      "count": 302
     },
     {
       "name": "cambridgeassociates",
       "ok": true,
-      "count": 43
+      "count": 44
     },
     {
       "name": "capitalone",
       "ok": true,
-      "count": 2087
+      "count": 2084
     },
     {
       "name": "carlyle",
@@ -59,7 +59,7 @@
     {
       "name": "fidelity",
       "ok": true,
-      "count": 91
+      "count": 90
     },
     {
       "name": "firstcitizens",
@@ -84,12 +84,12 @@
     {
       "name": "invesco",
       "ok": true,
-      "count": 206
+      "count": 211
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2481
+      "count": 2479
     },
     {
       "name": "kimberlyclark",
@@ -129,7 +129,7 @@
     {
       "name": "pnc",
       "ok": true,
-      "count": 2000
+      "count": 1996
     },
     {
       "name": "protiviti",
@@ -154,7 +154,7 @@
     {
       "name": "statestreet",
       "ok": true,
-      "count": 882
+      "count": 890
     },
     {
       "name": "stephens",
@@ -189,7 +189,7 @@
     {
       "name": "tyson",
       "ok": true,
-      "count": 687
+      "count": 688
     },
     {
       "name": "vizient",
@@ -199,7 +199,7 @@
     {
       "name": "wellsfargo",
       "ok": true,
-      "count": 58
+      "count": 56
     },
     {
       "name": "welltower",
