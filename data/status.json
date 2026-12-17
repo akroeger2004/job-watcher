@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-16T23:25:57Z",
+  "run_time": "2026-12-17T17:14:21Z",
   "first_run_date": "2026-11-13",
-  "days_with_success": 32,
-  "open": 11989,
-  "new_today": 630,
-  "removed_today": 580,
+  "days_with_success": 33,
+  "open": 12005,
+  "new_today": 171,
+  "removed_today": 199,
   "sources": [
     {
       "name": "ameriprise",
@@ -14,7 +14,7 @@
     {
       "name": "att",
       "ok": true,
-      "count": 64
+      "count": 66
     },
     {
       "name": "attcollege",
@@ -24,17 +24,17 @@
     {
       "name": "bankofamerica",
       "ok": true,
-      "count": 186
+      "count": 191
     },
     {
       "name": "blackrock",
       "ok": true,
-      "count": 258
+      "count": 262
     },
     {
       "name": "broadridge",
       "ok": true,
-      "count": 297
+      "count": 293
     },
     {
       "name": "cambridgeassociates",
@@ -44,7 +44,7 @@
     {
       "name": "capitalone",
       "ok": true,
-      "count": 2082
+      "count": 2070
     },
     {
       "name": "carlyle",
@@ -54,17 +54,17 @@
     {
       "name": "citi",
       "ok": true,
-      "count": 232
+      "count": 234
     },
     {
       "name": "fidelity",
       "ok": true,
-      "count": 107
+      "count": 106
     },
     {
       "name": "firstcitizens",
-      "ok": true,
-      "count": 372
+      "ok": false,
+      "count": 0
     },
     {
       "name": "fortress",
@@ -74,7 +74,7 @@
     {
       "name": "gmfinancial",
       "ok": true,
-      "count": 112
+      "count": 115
     },
     {
       "name": "houlihanlokey",
@@ -84,7 +84,7 @@
     {
       "name": "invesco",
       "ok": true,
-      "count": 206
+      "count": 209
     },
     {
       "name": "jpmorgan",
@@ -99,17 +99,17 @@
     {
       "name": "lpl",
       "ok": true,
-      "count": 340
+      "count": 339
     },
     {
       "name": "marcusmillichap",
       "ok": true,
-      "count": 251
+      "count": 250
     },
     {
       "name": "mckesson",
       "ok": true,
-      "count": 96
+      "count": 98
     },
     {
       "name": "morganstanley",
@@ -124,7 +124,7 @@
     {
       "name": "originbank",
       "ok": true,
-      "count": 30
+      "count": 31
     },
     {
       "name": "pnc",
@@ -149,12 +149,12 @@
     {
       "name": "southwest",
       "ok": true,
-      "count": 28
+      "count": 30
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 914
+      "count": 955
     },
     {
       "name": "stephens",
@@ -164,17 +164,17 @@
     {
       "name": "stryker",
       "ok": true,
-      "count": 22
+      "count": 21
     },
     {
       "name": "texascapital",
       "ok": true,
-      "count": 111
+      "count": 110
     },
     {
       "name": "toyota",
       "ok": true,
-      "count": 104
+      "count": 97
     },
     {
       "name": "troweprice",
@@ -184,17 +184,17 @@
     {
       "name": "truist",
       "ok": true,
-      "count": 57
+      "count": 55
     },
     {
       "name": "tyson",
       "ok": true,
-      "count": 759
+      "count": 739
     },
     {
       "name": "vizient",
       "ok": true,
-      "count": 277
+      "count": 278
     },
     {
       "name": "wellsfargo",
