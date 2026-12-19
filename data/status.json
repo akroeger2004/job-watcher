@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-19T15:56:21Z",
+  "run_time": "2026-12-19T20:15:33Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 35,
-  "open": 11930,
-  "new_today": 334,
-  "removed_today": 438,
+  "open": 11917,
+  "new_today": 335,
+  "removed_today": 449,
   "sources": [
     {
       "name": "ameriprise",
@@ -29,7 +29,7 @@
     {
       "name": "blackrock",
       "ok": true,
-      "count": 255
+      "count": 254
     },
     {
       "name": "broadridge",
@@ -89,7 +89,7 @@
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2494
+      "count": 2484
     },
     {
       "name": "kimberlyclark",
@@ -109,7 +109,7 @@
     {
       "name": "mckesson",
       "ok": true,
-      "count": 96
+      "count": 97
     },
     {
       "name": "morganstanley",
@@ -129,7 +129,7 @@
     {
       "name": "pnc",
       "ok": true,
-      "count": 1999
+      "count": 2000
     },
     {
       "name": "protiviti",
@@ -149,12 +149,12 @@
     {
       "name": "southwest",
       "ok": true,
-      "count": 30
+      "count": 29
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 924
+      "count": 921
     },
     {
       "name": "stephens",
