@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-19T20:15:33Z",
+  "run_time": "2026-12-20T16:12:03Z",
   "first_run_date": "2026-11-13",
-  "days_with_success": 35,
-  "open": 11917,
-  "new_today": 335,
-  "removed_today": 449,
+  "days_with_success": 36,
+  "open": 11865,
+  "new_today": 1,
+  "removed_today": 53,
   "sources": [
     {
       "name": "ameriprise",
@@ -14,7 +14,7 @@
     {
       "name": "att",
       "ok": true,
-      "count": 70
+      "count": 63
     },
     {
       "name": "attcollege",
@@ -29,7 +29,7 @@
     {
       "name": "blackrock",
       "ok": true,
-      "count": 254
+      "count": 252
     },
     {
       "name": "broadridge",
@@ -54,7 +54,7 @@
     {
       "name": "citi",
       "ok": true,
-      "count": 236
+      "count": 234
     },
     {
       "name": "fidelity",
@@ -89,7 +89,7 @@
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2484
+      "count": 2475
     },
     {
       "name": "kimberlyclark",
@@ -149,12 +149,12 @@
     {
       "name": "southwest",
       "ok": true,
-      "count": 29
+      "count": 27
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 921
+      "count": 914
     },
     {
       "name": "stephens",
@@ -174,7 +174,7 @@
     {
       "name": "toyota",
       "ok": true,
-      "count": 98
+      "count": 96
     },
     {
       "name": "troweprice",
@@ -189,7 +189,7 @@
     {
       "name": "tyson",
       "ok": true,
-      "count": 725
+      "count": 716
     },
     {
       "name": "vizient",
@@ -199,7 +199,7 @@
     {
       "name": "wellsfargo",
       "ok": true,
-      "count": 82
+      "count": 70
     },
     {
       "name": "welltower",
