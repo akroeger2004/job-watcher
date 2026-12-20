@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-20T16:12:03Z",
+  "run_time": "2026-12-20T20:34:43Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 36,
-  "open": 11865,
-  "new_today": 1,
-  "removed_today": 53,
+  "open": 11857,
+  "new_today": 3,
+  "removed_today": 65,
   "sources": [
     {
       "name": "ameriprise",
@@ -29,7 +29,7 @@
     {
       "name": "blackrock",
       "ok": true,
-      "count": 252
+      "count": 250
     },
     {
       "name": "broadridge",
@@ -44,7 +44,7 @@
     {
       "name": "capitalone",
       "ok": true,
-      "count": 2033
+      "count": 2032
     },
     {
       "name": "carlyle",
@@ -84,12 +84,12 @@
     {
       "name": "invesco",
       "ok": true,
-      "count": 211
+      "count": 210
     },
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2475
+      "count": 2476
     },
     {
       "name": "kimberlyclark",
@@ -154,7 +154,7 @@
     {
       "name": "statestreet",
       "ok": true,
-      "count": 914
+      "count": 910
     },
     {
       "name": "stephens",
@@ -194,7 +194,7 @@
     {
       "name": "vizient",
       "ok": true,
-      "count": 277
+      "count": 276
     },
     {
       "name": "wellsfargo",
