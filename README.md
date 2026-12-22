@@ -6,7 +6,7 @@
 A tool that watches the job market for **entry-level FP&A and wealth management roles** (the
 kind a new graduate applies to), with extra attention to **Dallas-Fort Worth** and
 **Northwest Arkansas** as well as national employers. Every day, on its own, it pulls the open
-postings at 89 employers (91 job boards), compares them with the day before, records what is new and what is
+postings at 97 employers (99 job boards), compares them with the day before, records what is new and what is
 gone, and publishes the result to a website.
 
 Live site: <https://akroeger2004.github.io/job-watcher/>
@@ -86,7 +86,7 @@ Rules used for each day with raw files, in date order, for each source that has 
 - Rows are sorted by `posting_id`. `first_run` is true for postings listed in the first raw file
   of their source.
 
-## Sources (89 employers, 91 job boards, 5 applicant tracking systems)
+## Sources (97 employers, 99 job boards, 5 applicant tracking systems)
 
 All of them return JSON to a request made with no login. No HTML is read. Greenhouse boards
 (`boards-api.greenhouse.io/v1/boards/{board}/jobs`) list every posting in one request and are not
@@ -164,6 +164,14 @@ rate-limited, so they are called in parallel with the others.
 | Target | Workday | Searched by `finance` |
 | Salesforce | Workday | Searched by `finance` |
 | Chevron | Workday | National |
+| Huntington Bank | Workday | National |
+| Ally Financial | Workday | National |
+| U.S. Bank | Workday | Searched by `analyst`, `associate` and `intern` |
+| M&T Bank | Workday | National |
+| Travelers | Workday | National |
+| Allstate | Workday | National |
+| Sabre | Workday | Southlake HQ; board read in full |
+| Frost Bank | Workday | Texas (Dallas and Fort Worth offices); board read in full |
 | Interstate Batteries | Workday | Dallas HQ; board read in full |
 | Alcon | Workday | DFW offices only (Fort Worth HQ) |
 | JLL | Workday | DFW offices only |
@@ -188,7 +196,7 @@ rate-limited, so they are called in parallel with the others.
 **Search terms.** JPMorgan Chase's board returns more than 5,000 postings (7,010 when this was
 checked), so it is requested with search terms instead of in full: **`analyst`** and
 **`associate`** (the two are requested separately and the results combined). The very large
-boards added later (Walmart, Target, Salesforce, PayPal, TD Bank) are searched the same way with
+boards added later (Walmart, Target, Salesforce, PayPal, TD Bank, U.S. Bank) are searched the same way with
 the terms in the table. Every other board is read in full. Large text fields (job descriptions) are dropped from the raw files to keep the
 repository small.
 
