@@ -10,6 +10,7 @@ Supported applicant tracking systems (all return JSON with no login):
   oracle   - GET  {host}/hcmRestApi/resources/latest/recruitingCEJobRequisitions
   ultipro  - POST recruiting.ultipro.com/{company}/JobBoard/{guid}/JobBoardView/LoadSearchResults
   jibe     - GET  {host}/api/jobs
+  greenhouse - GET boards-api.greenhouse.io/v1/boards/{board}/jobs?content=true
 """
 import json
 import re
@@ -102,6 +103,85 @@ SOURCES = [
      "params": {"tenant": "hl", "wd": 1, "site": "Campus"}},
     {"name": "originbank", "employer": "Origin Bank", "ats": "workday",
      "params": {"tenant": "originbank", "wd": 1, "site": "careers"}},
+    # --- Workday, added 2026-12-22: more entry-level finance employers and campus boards.
+    #     Very large boards are read by search term ("terms") or for DFW offices only. ---
+    {"name": "raymondjamescampus", "employer": "Raymond James", "ats": "workday",
+     "params": {"tenant": "raymondjames", "wd": 1, "site": "RaymondJamesEarlyCareers"}},
+    {"name": "pipersandler", "employer": "Piper Sandler", "ats": "workday",
+     "params": {"tenant": "pipersandler", "wd": 501, "site": "Piper_Sandler_Careers"}},
+    {"name": "harriswilliams", "employer": "Harris Williams", "ats": "workday",
+     "params": {"tenant": "pnc", "wd": 5, "site": "HarrisWilliams"}},
+    {"name": "cibccampus", "employer": "CIBC", "ats": "workday",
+     "params": {"tenant": "cibc", "wd": 3, "site": "campus"}},
+    {"name": "blackstone", "employer": "Blackstone", "ats": "workday",
+     "params": {"tenant": "blackstone", "wd": 1, "site": "Blackstone_Careers"}},
+    {"name": "baincapital", "employer": "Bain Capital", "ats": "workday",
+     "params": {"tenant": "baincapital", "wd": 1, "site": "External_Public"}},
+    {"name": "ares", "employer": "Ares Management", "ats": "workday",
+     "params": {"tenant": "aresmgmt", "wd": 1, "site": "External"}},
+    {"name": "pimco", "employer": "PIMCO", "ats": "workday",
+     "params": {"tenant": "pimco", "wd": 1, "site": "pimco-careers"}},
+    {"name": "wellington", "employer": "Wellington Management", "ats": "workday",
+     "params": {"tenant": "wellington", "wd": 5, "site": "External"}},
+    {"name": "tiaa", "employer": "TIAA / Nuveen", "ats": "workday",
+     "params": {"tenant": "tiaa", "wd": 1, "site": "Search"}},
+    {"name": "prudential", "employer": "Prudential / PGIM", "ats": "workday",
+     "params": {"tenant": "pru", "wd": 5, "site": "Careers"}},
+    {"name": "voya", "employer": "Voya Financial", "ats": "workday",
+     "params": {"tenant": "godirect", "wd": 5, "site": "voya_jobs"}},
+    {"name": "northerntrust", "employer": "Northern Trust", "ats": "workday",
+     "params": {"tenant": "ntrs", "wd": 1, "site": "northerntrust"}},
+    {"name": "keybank", "employer": "KeyBank", "ats": "workday",
+     "params": {"tenant": "keybank", "wd": 5, "site": "External_Career_Site"}},
+    {"name": "regions", "employer": "Regions Bank", "ats": "workday",
+     "params": {"tenant": "regions", "wd": 5, "site": "Regions_Careers"}},
+    {"name": "mufg", "employer": "MUFG", "ats": "workday",
+     "params": {"tenant": "mufgub", "wd": 3, "site": "MUFG-Careers"}},
+    {"name": "rbc", "employer": "RBC", "ats": "workday",
+     "params": {"tenant": "rbc", "wd": 3, "site": "RBCGLOBAL1"}},
+    {"name": "bmo", "employer": "BMO", "ats": "workday",
+     "params": {"tenant": "bmo", "wd": 3, "site": "External"}},
+    {"name": "td", "employer": "TD Bank", "ats": "workday",
+     "params": {"tenant": "td", "wd": 3, "site": "TD_Bank_Careers", "terms": ["analyst", "associate", "intern"]}},
+    {"name": "deutschebank", "employer": "Deutsche Bank", "ats": "workday",
+     "params": {"tenant": "db", "wd": 3, "site": "DBWebsite"}},
+    {"name": "usaa", "employer": "USAA", "ats": "workday",
+     "params": {"tenant": "usaa", "wd": 1, "site": "USAAJOBSWD"}},
+    {"name": "spglobal", "employer": "S&P Global", "ats": "workday",
+     "params": {"tenant": "spgi", "wd": 5, "site": "SPGI_Careers"}},
+    {"name": "cme", "employer": "CME Group", "ats": "workday",
+     "params": {"tenant": "cmegroup", "wd": 1, "site": "cme_careers"}},
+    {"name": "mastercard", "employer": "Mastercard", "ats": "workday",
+     "params": {"tenant": "mastercard", "wd": 1, "site": "CorporateCareers"}},
+    {"name": "paypal", "employer": "PayPal", "ats": "workday",
+     "params": {"tenant": "paypal", "wd": 1, "site": "jobs", "terms": ["finance"]}},
+    {"name": "fiserv", "employer": "Fiserv", "ats": "workday",
+     "params": {"tenant": "fiserv", "wd": 5, "site": "EXT"}},
+    {"name": "withum", "employer": "Withum", "ats": "workday",
+     "params": {"tenant": "withum", "wd": 108, "site": "CR_Career_Site"}},
+    {"name": "walmart", "employer": "Walmart", "ats": "workday",
+     "params": {"tenant": "walmart", "wd": 504, "site": "WalmartExternal", "terms": ["finance"]}},
+    {"name": "target", "employer": "Target", "ats": "workday",
+     "params": {"tenant": "target", "wd": 5, "site": "targetcareers", "terms": ["finance"]}},
+    {"name": "salesforce", "employer": "Salesforce", "ats": "workday",
+     "params": {"tenant": "salesforce", "wd": 12, "site": "External_Career_Site", "terms": ["finance"]}},
+    {"name": "chevron", "employer": "Chevron", "ats": "workday",
+     "params": {"tenant": "chevron", "wd": 5, "site": "jobs"}},
+    # DFW: headquarters read in full, national boards for their DFW offices only
+    {"name": "interstate", "employer": "Interstate Batteries", "ats": "workday",
+     "params": {"tenant": "interstate", "wd": 1, "site": "InterstateBatteries-Careers"}},
+    {"name": "alcon", "employer": "Alcon", "ats": "workday",
+     "params": {"tenant": "alcon", "wd": 5, "site": "careers_alcon", "places": "DFW"}},
+    {"name": "jll", "employer": "JLL", "ats": "workday",
+     "params": {"tenant": "jll", "wd": 1, "site": "jllcareers", "places": "DFW"}},
+    {"name": "samsung", "employer": "Samsung Electronics America", "ats": "workday",
+     "params": {"tenant": "sec", "wd": 3, "site": "Samsung_Careers", "places": "DFW"}},
+    {"name": "jnj", "employer": "Johnson & Johnson", "ats": "workday",
+     "params": {"tenant": "jj", "wd": 5, "site": "JJ", "places": "DFW"}},
+    {"name": "carrier", "employer": "Carrier", "ats": "workday",
+     "params": {"tenant": "carrier", "wd": 5, "site": "jobs", "places": "DFW"}},
+    {"name": "santander", "employer": "Santander US", "ats": "workday",
+     "params": {"tenant": "santander", "wd": 3, "site": "SantanderCareers", "places": "DFW"}},
     # --- Oracle HCM (JPMorgan has more than 5,000 postings, so it is searched by term) ---
     {"name": "gmfinancial", "employer": "GM Financial", "ats": "oracle",
      "params": {"host": "fa-exvu-saasfaprod1.fa.ocs.oraclecloud.com", "site": "CX_1"}},
@@ -118,6 +198,34 @@ SOURCES = [
     # --- Jibe ---
     {"name": "firstcitizens", "employer": "First Citizens Bank", "ats": "jibe",
      "params": {"host": "jobs.firstcitizens.com"}},
+    # --- Greenhouse, added 2026-12-22: investment banks, funds and fintechs (each board is
+    #     one small request with no rate limit, so they are read in full) ---
+    {"name": "williamblair", "employer": "William Blair", "ats": "greenhouse",
+     "params": {"board": "williamblair"}},
+    {"name": "lincoln", "employer": "Lincoln International", "ats": "greenhouse",
+     "params": {"board": "lincolninternational"}},
+    {"name": "point72", "employer": "Point72", "ats": "greenhouse",
+     "params": {"board": "point72"}},
+    {"name": "aqr", "employer": "AQR Capital Management", "ats": "greenhouse",
+     "params": {"board": "aqr"}},
+    {"name": "bridgewater", "employer": "Bridgewater Associates", "ats": "greenhouse",
+     "params": {"board": "bridgewater89"}},
+    {"name": "stepstone", "employer": "StepStone Group", "ats": "greenhouse",
+     "params": {"board": "stepstone"}},
+    {"name": "generalatlantic", "employer": "General Atlantic", "ats": "greenhouse",
+     "params": {"board": "generalatlantic"}},
+    {"name": "schonfeld", "employer": "Schonfeld", "ats": "greenhouse",
+     "params": {"board": "schonfeld"}},
+    {"name": "cra", "employer": "Charles River Associates", "ats": "greenhouse",
+     "params": {"board": "charlesriverassociates"}},
+    {"name": "sofi", "employer": "SoFi", "ats": "greenhouse",
+     "params": {"board": "sofi"}},
+    {"name": "robinhood", "employer": "Robinhood", "ats": "greenhouse",
+     "params": {"board": "robinhood"}},
+    {"name": "affirm", "employer": "Affirm", "ats": "greenhouse",
+     "params": {"board": "affirm"}},
+    {"name": "stripe", "employer": "Stripe", "ats": "greenhouse",
+     "params": {"board": "stripe"}},
 ]
 
 
@@ -336,8 +444,26 @@ def fetch_jibe(params):
     return out
 
 
+def fetch_greenhouse(params):
+    """Greenhouse lists every posting in one response. content=true adds the departments
+    (and the description, which is dropped here; the descriptions step fetches it)."""
+    page = http_json(f"https://boards-api.greenhouse.io/v1/boards/{params['board']}/jobs?content=true")
+    out = []
+    for row in page.get("jobs") or []:
+        out.append({
+            "id": row.get("id"),
+            "title": row.get("title"),
+            "location": (row.get("location") or {}).get("name") or "",
+            "departments": [d.get("name") for d in row.get("departments") or [] if d.get("name")],
+            "first_published": row.get("first_published") or "",
+            "updated_at": row.get("updated_at") or "",
+            "absolute_url": row.get("absolute_url") or "",
+        })
+    return out
+
+
 FETCHERS = {"workday": fetch_workday, "oracle": fetch_oracle,
-            "ultipro": fetch_ultipro, "jibe": fetch_jibe}
+            "ultipro": fetch_ultipro, "jibe": fetch_jibe, "greenhouse": fetch_greenhouse}
 
 
 def fetch(source):
@@ -439,8 +565,21 @@ def convert_jibe(posting, params, run_date):
     }
 
 
+def convert_greenhouse(posting, params, run_date):
+    depts = posting.get("departments") or []
+    return {
+        "source_id": str(posting["id"]),
+        "title": (posting.get("title") or "").strip(),
+        "location": (posting.get("location") or "").strip(),
+        "department": (depts[0] if depts else "").strip(),
+        "posted_date": (posting.get("first_published") or posting.get("updated_at") or "")[:10],
+        "url": posting.get("absolute_url")
+               or f"https://job-boards.greenhouse.io/{params['board']}/jobs/{posting['id']}",
+    }
+
+
 CONVERTERS = {"workday": convert_workday, "oracle": convert_oracle,
-              "ultipro": convert_ultipro, "jibe": convert_jibe}
+              "ultipro": convert_ultipro, "jibe": convert_jibe, "greenhouse": convert_greenhouse}
 
 
 def convert(ats, posting, params, run_date):

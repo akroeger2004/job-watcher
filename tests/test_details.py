@@ -159,3 +159,16 @@ def test_pay_index_lists_every_known_range(tmp_path):
     index = json.loads((tmp_path / "pay.json").read_text(encoding="utf-8"))
     assert index == {"wd:1": {"min": 30.0, "max": 40.0, "unit": "hour"}}
     assert load_details(tmp_path, "wd")["2"]["pay"] is None
+
+
+def test_greenhouse_detail_unescapes_the_description(monkeypatch):
+    calls = []
+
+    def fake_http(url, **kw):
+        calls.append(url)
+        return {"content": "&lt;p&gt;Build &lt;b&gt;models&lt;/b&gt;&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Excel &amp;amp; SQL&lt;/li&gt;&lt;/ul&gt;"}
+
+    monkeypatch.setattr(details.sources_mod, "http_json", fake_http)
+    gh = {"name": "gh", "employer": "GH Capital", "ats": "greenhouse", "params": {"board": "ghcap"}}
+    assert details.fetch_detail(gh, {"source_id": "123", "url": ""}) == "Build models\n• Excel & SQL"
+    assert calls == ["https://boards-api.greenhouse.io/v1/boards/ghcap/jobs/123"]

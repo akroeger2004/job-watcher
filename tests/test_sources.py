@@ -11,6 +11,7 @@ WORKDAY = {"tenant": "tysonfoods", "wd": 5, "site": "TSN"}
 ORACLE = {"host": "fa-exvu-saasfaprod1.fa.ocs.oraclecloud.com", "site": "CX_1"}
 ULTIPRO = {"base": "https://recruiting.ultipro.com/WEL1008WLLT/JobBoard/abc"}
 JIBE = {"host": "jobs.firstcitizens.com"}
+GREENHOUSE = {"board": "williamblair"}
 
 
 def test_workday_conversion():
@@ -129,6 +130,36 @@ def test_jibe_conversion():
     }
 
 
+def test_greenhouse_conversion():
+    posting = {"id": 4812, "title": " 2028 Investment Banking Summer Analyst ", "location": "Dallas, TX",
+               "departments": ["Investment Banking", "Campus"], "first_published": "2026-12-01T09:00:00-05:00",
+               "updated_at": "2026-12-20T10:00:00-05:00",
+               "absolute_url": "https://job-boards.greenhouse.io/williamblair/jobs/4812"}
+    assert convert("greenhouse", posting, GREENHOUSE, RUN) == {
+        "source_id": "4812", "title": "2028 Investment Banking Summer Analyst", "location": "Dallas, TX",
+        "department": "Investment Banking", "posted_date": "2026-12-01",
+        "url": "https://job-boards.greenhouse.io/williamblair/jobs/4812"}
+    bare = convert("greenhouse", {"id": 9, "title": "Analyst", "updated_at": "2026-12-20T10:00:00Z"}, GREENHOUSE, RUN)
+    assert bare["posted_date"] == "2026-12-20" and bare["location"] == "" and bare["department"] == ""
+    assert bare["url"] == "https://job-boards.greenhouse.io/williamblair/jobs/9"
+
+
+def test_fetch_greenhouse_keeps_small_fields_and_drops_the_description(monkeypatch):
+    urls = []
+
+    def fake(url, body=None, headers=None, **kw):
+        urls.append(url)
+        return {"jobs": [{"id": 1, "title": "Analyst", "content": "&lt;p&gt;long&lt;/p&gt;",
+                          "location": {"name": "New York"}, "departments": [{"name": "Finance"}],
+                          "absolute_url": "https://x/1", "updated_at": "2026-12-20", "metadata": [1, 2]}]}
+
+    monkeypatch.setattr(sources, "http_json", fake)
+    rows = sources.fetch_greenhouse({"board": "aqr"})
+    assert urls == ["https://boards-api.greenhouse.io/v1/boards/aqr/jobs?content=true"]
+    assert rows == [{"id": 1, "title": "Analyst", "location": "New York", "departments": ["Finance"],
+                     "first_published": "", "updated_at": "2026-12-20", "absolute_url": "https://x/1"}]
+
+
 def test_missing_optional_columns_are_empty_strings():
     row = convert("jibe", {"data": {"slug": "9", "title": "Analyst"}}, JIBE, RUN)
     assert row["location"] == "" and row["department"] == "" and row["posted_date"] == ""
@@ -141,8 +172,10 @@ def test_every_converter_returns_exactly_the_common_columns(ats):
         "oracle": {"Id": 1, "Title": "A"},
         "ultipro": {"Id": "u1", "Title": "A"},
         "jibe": {"data": {"slug": "1", "title": "A"}},
+        "greenhouse": {"id": 1, "title": "A"},
     }[ats]
-    params = {"workday": WORKDAY, "oracle": ORACLE, "ultipro": ULTIPRO, "jibe": JIBE}[ats]
+    params = {"workday": WORKDAY, "oracle": ORACLE, "ultipro": ULTIPRO, "jibe": JIBE,
+              "greenhouse": GREENHOUSE}[ats]
     assert tuple(convert(ats, sample, params, RUN)) == CONVERTED
 
 

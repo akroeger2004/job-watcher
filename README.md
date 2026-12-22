@@ -6,7 +6,7 @@
 A tool that watches the job market for **entry-level FP&A and wealth management roles** (the
 kind a new graduate applies to), with extra attention to **Dallas-Fort Worth** and
 **Northwest Arkansas** as well as national employers. Every day, on its own, it pulls the open
-postings at 39 employers (40 job boards), compares them with the day before, records what is new and what is
+postings at 89 employers (91 job boards), compares them with the day before, records what is new and what is
 gone, and publishes the result to a website.
 
 Live site: <https://akroeger2004.github.io/job-watcher/>
@@ -25,7 +25,7 @@ Financial Data Analytics course project. Built with Claude Code.
    capped at 30 minutes so the run always gets to the build and the commit.
 3. `jobwatcher/build.py` builds `data/history.csv` from the raw files alone.
 4. `jobwatcher/details.py` saves the job description of each new open in-role posting to
-   `data/details/<source>.json` (Workday and Oracle boards; at most 10 minutes, and a failure
+   `data/details/<source>.json` (Workday, Oracle and Greenhouse boards; at most 10 minutes, and a failure
    here never stops the run). Descriptions of postings removed more than 60 days ago are dropped.
 5. The pipeline writes `data/status.json` and opens a GitHub Issue titled with the date that
    lists the new and removed postings (each with a link), then closes the previous day's issue.
@@ -86,9 +86,11 @@ Rules used for each day with raw files, in date order, for each source that has 
 - Rows are sorted by `posting_id`. `first_run` is true for postings listed in the first raw file
   of their source.
 
-## Sources (39 employers, 40 job boards, 4 applicant tracking systems)
+## Sources (89 employers, 91 job boards, 5 applicant tracking systems)
 
-All of them return JSON to a request made with no login. No HTML is read.
+All of them return JSON to a request made with no login. No HTML is read. Greenhouse boards
+(`boards-api.greenhouse.io/v1/boards/{board}/jobs`) list every posting in one request and are not
+rate-limited, so they are called in parallel with the others.
 
 | Employer | Applicant tracking system | Area |
 |---|---|---|
@@ -131,11 +133,63 @@ All of them return JSON to a request made with no login. No HTML is read.
 | Vizient | Workday | Irving HQ; board read in full |
 | Houlihan Lokey | Workday (campus board) | National campus programs, read in full |
 | Origin Bank | Workday | Dallas and Frisco; board read in full |
+| Raymond James | Workday (early careers board) | National campus programs, read in full |
+| Piper Sandler | Workday | National |
+| Harris Williams | Workday | National (M&A advisory) |
+| CIBC | Workday (campus board) | National and Canada |
+| Blackstone | Workday | National |
+| Bain Capital | Workday | National |
+| Ares Management | Workday | National (Dallas office) |
+| PIMCO | Workday | National |
+| Wellington Management | Workday | National |
+| TIAA / Nuveen | Workday | National |
+| Prudential / PGIM | Workday | National |
+| Voya Financial | Workday | National |
+| Northern Trust | Workday | National |
+| KeyBank | Workday | National |
+| Regions Bank | Workday | National |
+| MUFG | Workday | National (Irving office) |
+| RBC | Workday | National and Canada |
+| BMO | Workday | National and Canada |
+| TD Bank | Workday | Searched by `analyst`, `associate` and `intern` |
+| Deutsche Bank | Workday | National and global |
+| USAA | Workday | National (Plano office) |
+| S&P Global | Workday | National |
+| CME Group | Workday | National |
+| Mastercard | Workday | National |
+| PayPal | Workday | Searched by `finance` |
+| Fiserv | Workday | National |
+| Withum | Workday | National |
+| Walmart | Workday | Searched by `finance` (Bentonville and national) |
+| Target | Workday | Searched by `finance` |
+| Salesforce | Workday | Searched by `finance` |
+| Chevron | Workday | National |
+| Interstate Batteries | Workday | Dallas HQ; board read in full |
+| Alcon | Workday | DFW offices only (Fort Worth HQ) |
+| JLL | Workday | DFW offices only |
+| Samsung Electronics America | Workday | DFW offices only (Plano) |
+| Johnson & Johnson | Workday | DFW offices only (Irving) |
+| Carrier | Workday | DFW offices only (Fort Worth) |
+| Santander US | Workday | DFW offices only (Dallas) |
+| William Blair | Greenhouse | National |
+| Lincoln International | Greenhouse | National (Dallas office) |
+| Point72 | Greenhouse | National |
+| AQR Capital Management | Greenhouse | National |
+| Bridgewater Associates | Greenhouse | National |
+| StepStone Group | Greenhouse | National |
+| General Atlantic | Greenhouse | National |
+| Schonfeld | Greenhouse | National |
+| Charles River Associates | Greenhouse | National |
+| SoFi | Greenhouse | National (Frisco office) |
+| Robinhood | Greenhouse | National |
+| Affirm | Greenhouse | National |
+| Stripe | Greenhouse | National |
 
 **Search terms.** JPMorgan Chase's board returns more than 5,000 postings (7,010 when this was
 checked), so it is requested with search terms instead of in full: **`analyst`** and
-**`associate`** (the two are requested separately and the results combined). Every other board
-is read in full. Large text fields (job descriptions) are dropped from the raw files to keep the
+**`associate`** (the two are requested separately and the results combined). The very large
+boards added later (Walmart, Target, Salesforce, PayPal, TD Bank) are searched the same way with
+the terms in the table. Every other board is read in full. Large text fields (job descriptions) are dropped from the raw files to keep the
 repository small.
 
 **DFW offices only.** The national boards added for Dallas-Fort Worth (marked above) are read

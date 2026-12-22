@@ -4,7 +4,7 @@
 
 The posting page shows a description next to your resume to find the skills the job
 asks for that your resume does not mention. Only boards with a public JSON detail
-endpoint are supported (Workday and Oracle); for the others the page lets you paste
+endpoint are supported (Workday, Oracle and Greenhouse); for the others the page lets you paste
 the description in yourself.
 
 Each run fetches descriptions only for open, in-role postings it has not saved yet,
@@ -29,7 +29,7 @@ from . import sources as sources_mod
 KEEP_DAYS = 60          # keep a removed posting's description this long (it may be in your tracker)
 MAX_CHARS = 12000       # cap per description; longer ones are cut at a paragraph
 LIMIT = 300             # at most this many fetches per run
-SUPPORTED = {"workday", "oracle"}
+SUPPORTED = {"workday", "oracle", "greenhouse"}
 PAUSE = 1.0            # seconds between Workday detail requests
 RETRIES = 2            # a detail is not worth long waits: it is tried again tomorrow
 
@@ -128,7 +128,15 @@ def oracle_detail(params, row):
     return html_to_text("<br>".join(p for p in parts if p.strip()))
 
 
-DETAIL_FETCHERS = {"workday": workday_detail, "oracle": oracle_detail}
+def greenhouse_detail(params, row):
+    data = sources_mod.http_json(
+        f"https://boards-api.greenhouse.io/v1/boards/{params['board']}/jobs/{row['source_id']}",
+        retries=RETRIES)
+    # Greenhouse sends the description's HTML with its tags escaped (&lt;p&gt;)
+    return html_to_text(html.unescape(data.get("content") or ""))
+
+
+DETAIL_FETCHERS = {"workday": workday_detail, "oracle": oracle_detail, "greenhouse": greenhouse_detail}
 
 
 def fetch_detail(source, row):
