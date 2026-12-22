@@ -96,26 +96,31 @@ def test_failed_source_gets_a_second_try_at_the_end_of_the_run(tmp_path):
     assert sorted(list_raw(tmp_path / "raw")["2026-11-01"]) == ["acme", "beta"]
 
 
-def test_workday_boards_are_called_one_at_a_time(tmp_path):
+def test_workday_boards_on_one_server_are_called_one_at_a_time(tmp_path):
     import threading
     import time
-    lock, active, peak = threading.Lock(), {"workday": 0, "other": 0}, {"workday": 0, "other": 0}
-    srcs = [{**cfg(f"wd{i}", f"WD {i}"), "ats": "workday"} for i in range(4)] + \
-           [{**cfg(f"jb{i}", f"JB {i}"), "ats": "jibe"} for i in range(3)]
+    lock = threading.Lock()
+    active, peak = {}, {}
+    srcs = [{**cfg(f"wd{i}", f"WD {i}"), "ats": "workday", "params": {"wd": 1 + 4 * (i % 2)}}
+            for i in range(6)] + [{**cfg(f"jb{i}", f"JB {i}"), "ats": "jibe"} for i in range(3)]
 
     def fetch(src):
-        kind = "workday" if src["ats"] == "workday" else "other"
+        kinds = [f"wd{src['params']['wd']}", "workday"] if src["ats"] == "workday" else ["other"]
         with lock:
-            active[kind] += 1
-            peak[kind] = max(peak[kind], active[kind])
+            for k in kinds:
+                active[k] = active.get(k, 0) + 1
+                peak[k] = max(peak.get(k, 0), active[k])
         time.sleep(0.05)
         with lock:
-            active[kind] -= 1
+            for k in kinds:
+                active[k] -= 1
         return [posting("a")]
 
-    pipeline.run(srcs, fetch, tmp_path, now=at("2026-11-01"))
-    assert peak["workday"] == 1      # Workday boards never overlap each other
-    assert peak["other"] > 1         # other boards still run in parallel
+    status = pipeline.run(srcs, fetch, tmp_path, now=at("2026-11-01"))
+    assert all(s["ok"] for s in status["sources"])
+    assert peak["wd1"] == 1 and peak["wd5"] == 1   # boards on one server never overlap
+    assert peak["workday"] == 2                    # but the two servers run side by side
+    assert peak["other"] > 1                       # other boards still run in parallel
 
 
 def test_history_is_rebuilt_from_raw_files_alone(tmp_path):

@@ -2,8 +2,9 @@
 
 1. call every source and save what it returns to data/raw/<date>/<source>.json.gz
    (a source that fails writes no file; its failure is recorded in the status file).
-   Workday boards are called one at a time, because Workday rate-limits busy callers;
-   the other boards are called in parallel alongside them. A source that failed gets
+   Boards on the same Workday server (wd1, wd5, ...) are called one at a time, because
+   Workday rate-limits busy callers; each server gets its own queue, and the other boards
+   are called in parallel alongside them. A source that failed gets
    one more try at the end of the run.
 2. build data/history.csv from the raw files
 3. save job descriptions for new in-role postings to data/details/ (time-limited;
@@ -30,6 +31,11 @@ from .status import make_status, write_status
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 ONE_AT_A_TIME = {"workday"}  # applicant tracking systems whose boards are called in turn
+
+
+def lane(src):
+    """Boards in the same lane are called one at a time: one lane per Workday server."""
+    return (src["ats"], src["params"].get("wd"))
 
 
 def run(sources=None, fetcher=fetch, data_dir=DATA, now=None, issue=False, workers=6,
@@ -63,12 +69,15 @@ def run(sources=None, fetcher=fetch, data_dir=DATA, now=None, issue=False, worke
         return {"name": src["name"], "ok": True, "count": len(postings)}
 
     try:
-        in_turn = [s for s in sources if s["ats"] in ONE_AT_A_TIME]
+        lanes = {}
+        for s in sources:
+            if s["ats"] in ONE_AT_A_TIME:
+                lanes.setdefault(lane(s), []).append(s)
         together = [s for s in sources if s["ats"] not in ONE_AT_A_TIME]
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with ThreadPoolExecutor(max_workers=workers + len(lanes)) as pool:
             futures = [pool.submit(one, s) for s in together]
-            serial = pool.submit(lambda: [one(s) for s in in_turn])
-            results = [f.result() for f in futures] + serial.result()
+            queues = [pool.submit(lambda q=q: [one(s) for s in q]) for q in lanes.values()]
+            results = [f.result() for f in futures] + [r for q in queues for r in q.result()]
 
         failed = [s for s in sources if not next(r for r in results if r["name"] == s["name"])["ok"]]
         left = None if budget is None else budget - (time.monotonic() - started)
@@ -113,8 +122,8 @@ def main(argv=None):
     if args.only:
         names = set(args.only.split(","))
         chosen = [s for s in SOURCES if s["name"] in names]
-    # 30 minutes of fetching at most (the workflow allows 55), then build, status and issue
-    status = run(sources=chosen, issue=args.issue, retry_wait=60, budget=30 * 60, details=True)
+    # 40 minutes of fetching at most (the workflow allows 70), then build, status and issue
+    status = run(sources=chosen, issue=args.issue, retry_wait=60, budget=40 * 60, details=True)
     ok = sum(1 for s in status["sources"] if s["ok"])
     print(f"{ok}/{len(status['sources'])} sources ok; {status['open']} open postings")
     return 0

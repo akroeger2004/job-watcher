@@ -19,10 +19,11 @@ Financial Data Analytics course project. Built with Claude Code.
 2. `jobwatcher/pipeline.py` calls every source and saves what it returns, compressed, to
    `data/raw/<date>/<source>.json.gz`. A source that fails writes no file that day; the failure
    is recorded in `data/status.json` and the run carries on. Workday rate-limits busy callers
-   (it answered GitHub's servers with "429 Too Many Requests" on 2026-12-02), so Workday boards
-   are called one at a time with a short pause between pages, a 429 is retried with longer
+   (it answered GitHub's servers with "429 Too Many Requests" on 2026-12-02), so boards on the
+   same Workday server (wd1, wd5, ...) are called one at a time with a short pause between
+   pages (each server has its own queue), a 429 is retried with longer
    waits, and every source that failed gets one more try at the end of the run. Fetching is
-   capped at 30 minutes so the run always gets to the build and the commit.
+   capped at 40 minutes so the run always gets to the build and the commit.
 3. `jobwatcher/build.py` builds `data/history.csv` from the raw files alone.
 4. `jobwatcher/details.py` saves the job description of each new open in-role posting to
    `data/details/<source>.json` (Workday, Oracle and Greenhouse boards; at most 10 minutes, and a failure
@@ -280,7 +281,7 @@ Every posting the employer's board returns is kept in the history; the rule only
 | `tests/test_role.py` | Tests of the title rule |
 | `tests/test_sources.py` | Tests of the conversion of each source to the common columns and of the fetchers |
 | `tests/test_history.py` | Tests of the first-seen, last-seen, removed and first-run logic and of the deterministic build |
-| `tests/test_pipeline.py` | Tests of the daily run: failed sources, the second try, Workday boards one at a time, status counts, same-day re-runs and issue text |
+| `tests/test_pipeline.py` | Tests of the daily run: failed sources, the second try, one queue per Workday server, status counts, same-day re-runs and issue text |
 | `tests/test_issue.py` | Tests of how the daily GitHub Issue is created, updated, reopened and the previous one closed |
 | `tests/test_us_filter.py` | Tests of the United States location check on real location strings |
 | `tests/test_market_calc.py` | Runs `assets/calc.js` under Node and checks every Market number against Python |

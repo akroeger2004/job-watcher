@@ -17,9 +17,11 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # a run that waited in the queue starts from the latest data, not the old commit
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
