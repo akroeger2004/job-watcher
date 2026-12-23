@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-23T17:55:40Z",
+  "run_time": "2026-12-23T21:55:54Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 39,
-  "open": 30401,
-  "new_today": 522,
-  "removed_today": 610,
+  "open": 30398,
+  "new_today": 574,
+  "removed_today": 671,
   "sources": [
     {
       "name": "affirm",
@@ -24,7 +24,7 @@
     {
       "name": "ally",
       "ok": true,
-      "count": 70
+      "count": 66
     },
     {
       "name": "ameriprise",
@@ -39,7 +39,7 @@
     {
       "name": "ares",
       "ok": true,
-      "count": 227
+      "count": 226
     },
     {
       "name": "att",
@@ -59,12 +59,12 @@
     {
       "name": "bankofamerica",
       "ok": true,
-      "count": 183
+      "count": 178
     },
     {
       "name": "blackrock",
       "ok": true,
-      "count": 256
+      "count": 255
     },
     {
       "name": "blackstone",
@@ -73,8 +73,8 @@
     },
     {
       "name": "bmo",
-      "ok": true,
-      "count": 1025
+      "ok": false,
+      "count": 0
     },
     {
       "name": "bridgewater",
@@ -84,7 +84,7 @@
     {
       "name": "broadridge",
       "ok": true,
-      "count": 280
+      "count": 283
     },
     {
       "name": "cambridgeassociates",
@@ -94,7 +94,7 @@
     {
       "name": "capitalone",
       "ok": true,
-      "count": 1991
+      "count": 1982
     },
     {
       "name": "carlyle",
@@ -104,12 +104,12 @@
     {
       "name": "carrier",
       "ok": true,
-      "count": 25
+      "count": 26
     },
     {
       "name": "chevron",
       "ok": true,
-      "count": 137
+      "count": 134
     },
     {
       "name": "cibccampus",
@@ -124,7 +124,7 @@
     {
       "name": "cme",
       "ok": true,
-      "count": 57
+      "count": 58
     },
     {
       "name": "cra",
@@ -133,8 +133,8 @@
     },
     {
       "name": "deutschebank",
-      "ok": true,
-      "count": 1092
+      "ok": false,
+      "count": 0
     },
     {
       "name": "fidelity",
@@ -149,7 +149,7 @@
     {
       "name": "fiserv",
       "ok": true,
-      "count": 482
+      "count": 483
     },
     {
       "name": "fortress",
@@ -159,7 +159,7 @@
     {
       "name": "frost",
       "ok": true,
-      "count": 166
+      "count": 168
     },
     {
       "name": "generalatlantic",
@@ -169,7 +169,7 @@
     {
       "name": "gmfinancial",
       "ok": true,
-      "count": 119
+      "count": 120
     },
     {
       "name": "harriswilliams",
@@ -189,17 +189,17 @@
     {
       "name": "interstate",
       "ok": true,
-      "count": 86
+      "count": 84
     },
     {
       "name": "invesco",
       "ok": true,
-      "count": 215
+      "count": 214
     },
     {
       "name": "jll",
       "ok": true,
-      "count": 90
+      "count": 94
     },
     {
       "name": "jnj",
@@ -209,12 +209,12 @@
     {
       "name": "jpmorgan",
       "ok": true,
-      "count": 2536
+      "count": 2528
     },
     {
       "name": "keybank",
       "ok": true,
-      "count": 586
+      "count": 583
     },
     {
       "name": "kimberlyclark",
@@ -229,7 +229,7 @@
     {
       "name": "lpl",
       "ok": true,
-      "count": 338
+      "count": 339
     },
     {
       "name": "marcusmillichap",
@@ -238,8 +238,8 @@
     },
     {
       "name": "mastercard",
-      "ok": true,
-      "count": 482
+      "ok": false,
+      "count": 0
     },
     {
       "name": "mckesson",
@@ -254,12 +254,12 @@
     {
       "name": "mtb",
       "ok": true,
-      "count": 686
+      "count": 688
     },
     {
       "name": "mufg",
-      "ok": true,
-      "count": 768
+      "ok": false,
+      "count": 0
     },
     {
       "name": "nissan",
@@ -269,7 +269,7 @@
     {
       "name": "northerntrust",
       "ok": true,
-      "count": 555
+      "count": 554
     },
     {
       "name": "originbank",
@@ -279,7 +279,7 @@
     {
       "name": "paypal",
       "ok": true,
-      "count": 490
+      "count": 491
     },
     {
       "name": "pimco",
@@ -294,7 +294,7 @@
     {
       "name": "pnc",
       "ok": true,
-      "count": 1997
+      "count": 1996
     },
     {
       "name": "point72",
@@ -309,7 +309,7 @@
     {
       "name": "prudential",
       "ok": true,
-      "count": 181
+      "count": 182
     },
     {
       "name": "raymondjames",
@@ -323,13 +323,13 @@
     },
     {
       "name": "rbc",
-      "ok": true,
-      "count": 925
+      "ok": false,
+      "count": 0
     },
     {
       "name": "regions",
       "ok": true,
-      "count": 521
+      "count": 523
     },
     {
       "name": "revantage",
@@ -349,12 +349,12 @@
     {
       "name": "salesforce",
       "ok": true,
-      "count": 99
+      "count": 100
     },
     {
       "name": "samsung",
-      "ok": true,
-      "count": 93
+      "ok": false,
+      "count": 0
     },
     {
       "name": "santander",
@@ -369,22 +369,22 @@
     {
       "name": "sofi",
       "ok": true,
-      "count": 73
+      "count": 71
     },
     {
       "name": "southwest",
       "ok": true,
-      "count": 55
+      "count": 59
     },
     {
       "name": "spglobal",
       "ok": true,
-      "count": 374
+      "count": 371
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 923
+      "count": 918
     },
     {
       "name": "stephens",
@@ -394,17 +394,17 @@
     {
       "name": "stepstone",
       "ok": true,
-      "count": 62
+      "count": 63
     },
     {
       "name": "stripe",
       "ok": true,
-      "count": 725
+      "count": 726
     },
     {
       "name": "stryker",
       "ok": true,
-      "count": 24
+      "count": 21
     },
     {
       "name": "target",
@@ -413,13 +413,13 @@
     },
     {
       "name": "td",
-      "ok": true,
-      "count": 1733
+      "ok": false,
+      "count": 0
     },
     {
       "name": "texascapital",
       "ok": true,
-      "count": 99
+      "count": 98
     },
     {
       "name": "tiaa",
@@ -429,12 +429,12 @@
     {
       "name": "toyota",
       "ok": true,
-      "count": 94
+      "count": 98
     },
     {
       "name": "travelers",
       "ok": true,
-      "count": 352
+      "count": 351
     },
     {
       "name": "troweprice",
@@ -444,47 +444,47 @@
     {
       "name": "truist",
       "ok": true,
-      "count": 55
+      "count": 57
     },
     {
       "name": "tyson",
       "ok": true,
-      "count": 698
+      "count": 707
     },
     {
       "name": "usaa",
       "ok": true,
-      "count": 181
+      "count": 183
     },
     {
       "name": "usbank",
       "ok": true,
-      "count": 1202
+      "count": 1200
     },
     {
       "name": "vizient",
       "ok": true,
-      "count": 268
+      "count": 265
     },
     {
       "name": "voya",
       "ok": true,
-      "count": 133
+      "count": 131
     },
     {
       "name": "walmart",
       "ok": true,
-      "count": 2000
+      "count": 1993
     },
     {
       "name": "wellington",
       "ok": true,
-      "count": 122
+      "count": 123
     },
     {
       "name": "wellsfargo",
       "ok": true,
-      "count": 55
+      "count": 62
     },
     {
       "name": "welltower",
