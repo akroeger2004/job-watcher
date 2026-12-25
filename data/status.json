@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-25T17:49:24Z",
+  "run_time": "2026-12-25T21:56:59Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 41,
-  "open": 30008,
-  "new_today": 25,
-  "removed_today": 365,
+  "open": 29984,
+  "new_today": 28,
+  "removed_today": 392,
   "sources": [
     {
       "name": "affirm",
@@ -94,7 +94,7 @@
     {
       "name": "capitalone",
       "ok": true,
-      "count": 1976
+      "count": 1975
     },
     {
       "name": "carlyle",
@@ -149,7 +149,7 @@
     {
       "name": "fiserv",
       "ok": true,
-      "count": 457
+      "count": 455
     },
     {
       "name": "fortress",
@@ -239,7 +239,7 @@
     {
       "name": "mastercard",
       "ok": true,
-      "count": 473
+      "count": 470
     },
     {
       "name": "mckesson",
@@ -269,7 +269,7 @@
     {
       "name": "northerntrust",
       "ok": true,
-      "count": 551
+      "count": 538
     },
     {
       "name": "originbank",
@@ -379,12 +379,12 @@
     {
       "name": "spglobal",
       "ok": true,
-      "count": 371
+      "count": 372
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 906
+      "count": 902
     },
     {
       "name": "stephens",
@@ -459,7 +459,7 @@
     {
       "name": "usbank",
       "ok": true,
-      "count": 1153
+      "count": 1152
     },
     {
       "name": "vizient",
@@ -484,7 +484,7 @@
     {
       "name": "wellsfargo",
       "ok": true,
-      "count": 58
+      "count": 57
     },
     {
       "name": "welltower",
