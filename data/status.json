@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-26T16:52:50Z",
+  "run_time": "2026-12-26T20:53:02Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 42,
-  "open": 29832,
+  "open": 29823,
   "new_today": 21,
-  "removed_today": 173,
+  "removed_today": 182,
   "sources": [
     {
       "name": "affirm",
@@ -19,7 +19,7 @@
     {
       "name": "allstate",
       "ok": true,
-      "count": 368
+      "count": 367
     },
     {
       "name": "ally",
@@ -59,7 +59,7 @@
     {
       "name": "bankofamerica",
       "ok": true,
-      "count": 174
+      "count": 173
     },
     {
       "name": "blackrock",
@@ -384,7 +384,7 @@
     {
       "name": "statestreet",
       "ok": true,
-      "count": 900
+      "count": 899
     },
     {
       "name": "stephens",
@@ -474,7 +474,7 @@
     {
       "name": "walmart",
       "ok": true,
-      "count": 2000
+      "count": 1994
     },
     {
       "name": "wellington",
