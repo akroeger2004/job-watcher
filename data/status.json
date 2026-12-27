@@ -1,10 +1,10 @@
 {
-  "run_time": "2026-12-27T17:24:44Z",
+  "run_time": "2026-12-27T21:26:51Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 43,
-  "open": 29740,
-  "new_today": 18,
-  "removed_today": 109,
+  "open": 29713,
+  "new_today": 28,
+  "removed_today": 146,
   "sources": [
     {
       "name": "affirm",
@@ -19,7 +19,7 @@
     {
       "name": "allstate",
       "ok": true,
-      "count": 368
+      "count": 367
     },
     {
       "name": "ally",
@@ -64,7 +64,7 @@
     {
       "name": "blackrock",
       "ok": true,
-      "count": 250
+      "count": 248
     },
     {
       "name": "blackstone",
@@ -109,7 +109,7 @@
     {
       "name": "chevron",
       "ok": true,
-      "count": 118
+      "count": 114
     },
     {
       "name": "cibccampus",
@@ -149,7 +149,7 @@
     {
       "name": "fiserv",
       "ok": true,
-      "count": 445
+      "count": 434
     },
     {
       "name": "fortress",
@@ -239,7 +239,7 @@
     {
       "name": "mastercard",
       "ok": true,
-      "count": 466
+      "count": 464
     },
     {
       "name": "mckesson",
@@ -269,7 +269,7 @@
     {
       "name": "northerntrust",
       "ok": true,
-      "count": 538
+      "count": 537
     },
     {
       "name": "originbank",
@@ -349,7 +349,7 @@
     {
       "name": "salesforce",
       "ok": true,
-      "count": 100
+      "count": 99
     },
     {
       "name": "samsung",
@@ -374,17 +374,17 @@
     {
       "name": "southwest",
       "ok": true,
-      "count": 54
+      "count": 55
     },
     {
       "name": "spglobal",
       "ok": true,
-      "count": 376
+      "count": 373
     },
     {
       "name": "statestreet",
       "ok": true,
-      "count": 899
+      "count": 896
     },
     {
       "name": "stephens",
@@ -414,7 +414,7 @@
     {
       "name": "td",
       "ok": true,
-      "count": 1574
+      "count": 1575
     },
     {
       "name": "texascapital",
@@ -459,7 +459,7 @@
     {
       "name": "usbank",
       "ok": true,
-      "count": 1119
+      "count": 1118
     },
     {
       "name": "vizient",
