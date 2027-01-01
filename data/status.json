@@ -1,10 +1,10 @@
 {
-  "run_time": "2027-01-01T18:53:44Z",
+  "run_time": "2027-01-01T22:44:49Z",
   "first_run_date": "2026-11-13",
   "days_with_success": 48,
-  "open": 28047,
-  "new_today": 91,
-  "removed_today": 488,
+  "open": 28042,
+  "new_today": 98,
+  "removed_today": 501,
   "sources": [
     {
       "name": "affirm",
@@ -214,7 +214,7 @@
     {
       "name": "keybank",
       "ok": true,
-      "count": 534
+      "count": 533
     },
     {
       "name": "kimberlyclark",
@@ -254,7 +254,7 @@
     {
       "name": "mtb",
       "ok": true,
-      "count": 670
+      "count": 669
     },
     {
       "name": "mufg",
@@ -329,7 +329,7 @@
     {
       "name": "regions",
       "ok": true,
-      "count": 515
+      "count": 514
     },
     {
       "name": "revantage",
@@ -339,7 +339,7 @@
     {
       "name": "robinhood",
       "ok": true,
-      "count": 200
+      "count": 201
     },
     {
       "name": "sabre",
@@ -399,7 +399,7 @@
     {
       "name": "stripe",
       "ok": true,
-      "count": 717
+      "count": 716
     },
     {
       "name": "stryker",
@@ -459,7 +459,7 @@
     {
       "name": "usbank",
       "ok": true,
-      "count": 966
+      "count": 965
     },
     {
       "name": "vizient",
@@ -474,7 +474,7 @@
     {
       "name": "walmart",
       "ok": true,
-      "count": 2000
+      "count": 1999
     },
     {
       "name": "wellington",
